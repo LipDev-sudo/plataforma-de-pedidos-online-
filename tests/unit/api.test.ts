@@ -24,7 +24,7 @@ function kvFalso(): KV & { dados: Map<string, { valor: string | ArrayBuffer; met
   };
 }
 
-const ambiente = (): Env => ({ CARDAPIO: kvFalso(), ADMIN_SENHA: "senha-certa" });
+const ambiente = (): Env => ({ CARDAPIO: kvFalso(), ADMIN_SENHA: "senha-certa-longa" });
 const pedido = (metodo: string, senha: string, corpo?: BodyInit, tipo = "application/json") =>
   new Request("https://exemplo/api", { method: metodo, headers: { Authorization: `Bearer ${senha}`, "Content-Type": tipo }, body: corpo });
 
@@ -48,7 +48,7 @@ describe("API do cardápio", () => {
     const env = ambiente();
     const errada = await onRequestPut({ request: pedido("PUT", "errada", JSON.stringify(cardapio)), env, params: {} });
     assert.equal(errada.status, 401);
-    const certa = await onRequestPut({ request: pedido("PUT", "senha-certa", JSON.stringify(cardapio)), env, params: {} });
+    const certa = await onRequestPut({ request: pedido("PUT", "senha-certa-longa", JSON.stringify(cardapio)), env, params: {} });
     assert.equal(certa.status, 200);
     const lido = await onRequestGet({ request: new Request("https://exemplo/api/cardapio"), env, params: {} });
     assert.equal(((await lido.json()) as typeof cardapio).itens[0].name, "Lasanha");
@@ -58,7 +58,7 @@ describe("API do cardápio", () => {
     const env = ambiente();
     const ruim = structuredClone(cardapio);
     ruim.itens[0].image = "data:image/webp;base64,AAAA";
-    const r = await onRequestPut({ request: pedido("PUT", "senha-certa", JSON.stringify(ruim)), env, params: {} });
+    const r = await onRequestPut({ request: pedido("PUT", "senha-certa-longa", JSON.stringify(ruim)), env, params: {} });
     assert.equal(r.status, 422);
   });
 
@@ -73,7 +73,7 @@ describe("API de imagens", () => {
 
   it("guarda a foto e serve com cache longo", async () => {
     const env = ambiente();
-    const r = await enviarImagem({ request: pedido("POST", "senha-certa", webp, "image/webp"), env, params: {} });
+    const r = await enviarImagem({ request: pedido("POST", "senha-certa-longa", webp, "image/webp"), env, params: {} });
     assert.equal(r.status, 201);
     const { url } = (await r.json()) as { url: string };
     const id = url.split("/").pop() ?? "";
@@ -85,7 +85,7 @@ describe("API de imagens", () => {
 
   it("recusa arquivo que não é imagem e pedido sem senha", async () => {
     const env = ambiente();
-    const falsa = await enviarImagem({ request: pedido("POST", "senha-certa", new TextEncoder().encode("<script>"), "image/png"), env, params: {} });
+    const falsa = await enviarImagem({ request: pedido("POST", "senha-certa-longa", new TextEncoder().encode("<script>"), "image/png"), env, params: {} });
     assert.equal(falsa.status, 415);
     const semSenha = await enviarImagem({ request: pedido("POST", "", webp, "image/webp"), env, params: {} });
     assert.equal(semSenha.status, 401);
@@ -94,5 +94,29 @@ describe("API de imagens", () => {
   it("não serve caminhos que não sejam o identificador da foto", async () => {
     const r = await lerImagem({ request: new Request("https://exemplo/api/imagens/x"), env: ambiente(), params: { id: "../cardapio" } });
     assert.equal(r.status, 404);
+  });
+});
+
+describe("proteção da senha", () => {
+  const pedidoIp = (senha: string) =>
+    new Request("https://exemplo/api", { method: "POST", headers: { Authorization: `Bearer ${senha}`, "CF-Connecting-IP": "203.0.113.9" } });
+
+  it("bloqueia o IP depois de 5 senhas erradas, mesmo que a sexta esteja certa", async () => {
+    const env = ambiente();
+    for (let n = 0; n < 5; n++) assert.equal((await login({ request: pedidoIp("errada"), env, params: {} })).status, 401);
+    const bloqueado = await login({ request: pedidoIp("senha-certa-longa"), env, params: {} });
+    assert.equal(bloqueado.status, 429);
+    assert.equal(bloqueado.headers.get("Retry-After"), "900");
+  });
+
+  it("recusa senha configurada com menos de 12 caracteres", async () => {
+    const r = await login({ request: pedidoIp("curta"), env: { CARDAPIO: kvFalso(), ADMIN_SENHA: "curta" }, params: {} });
+    assert.equal(r.status, 503);
+  });
+
+  it("respostas da API saem com cabeçalhos de segurança", async () => {
+    const r = await login({ request: pedidoIp("errada"), env: ambiente(), params: {} });
+    assert.equal(r.headers.get("X-Content-Type-Options"), "nosniff");
+    assert.match(r.headers.get("Content-Security-Policy") ?? "", /frame-ancestors 'none'/);
   });
 });
