@@ -12,6 +12,7 @@ export async function onRequestGet({ env, params }: Contexto<{ id: string }>): P
       "Content-Type": metadata?.tipo ?? "image/webp",
       "Cache-Control": "public, max-age=31536000, immutable",
       "X-Content-Type-Options": "nosniff",
+      "Content-Security-Policy": "default-src 'none'; sandbox",
     },
   });
 }
