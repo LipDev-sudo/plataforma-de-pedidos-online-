@@ -2,7 +2,8 @@ import { ArrowRight, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { useNavigate } from "react-router";
 import { ImageWithFallback } from "../components/ImageWithFallback";
 import { useCart } from "../context/CartContext";
-import { restaurante, taxaDeEntrega } from "../../restaurante";
+import { useCardapio } from "../dados/CardapioContext";
+import { taxaDeEntrega } from "../dados/regras";
 import { Marcado } from "../components/Marcado";
 
 const formatCurrency = (value: number) =>
@@ -11,8 +12,9 @@ const formatCurrency = (value: number) =>
 export function CartPage() {
   const { items, removeItem, updateQuantity, getTotal, clearCart } = useCart();
   const navigate = useNavigate();
+  const { dados } = useCardapio();
   const total = getTotal();
-  const deliveryFee = taxaDeEntrega(total);
+  const deliveryFee = taxaDeEntrega(dados.entrega, total);
 
   if (items.length === 0) {
     return (
@@ -41,7 +43,7 @@ export function CartPage() {
       <div className="flex items-center justify-between px-4 pb-4 pt-6 sm:px-6 sm:pt-8">
         <div>
           <h1>Seu carrinho</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Pedido em {restaurante.nome}</p>
+          <p className="mt-1 text-sm text-muted-foreground">Pedido em {dados.restaurante.nome}</p>
         </div>
         <button
           type="button"

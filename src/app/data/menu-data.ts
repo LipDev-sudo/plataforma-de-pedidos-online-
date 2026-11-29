@@ -24,7 +24,7 @@ export interface Category {
 
 
 /** Categorias do cardápio, na ordem de exibição. */
-const categoryNames: Record<string, string> = {
+export const categoryNames: Record<string, string> = {
   pizzas: "Pizzas",
   entradas: "Entradas",
   sobremesas: "Sobremesas",

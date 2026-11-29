@@ -15,15 +15,11 @@ import {
 import { useState } from "react";
 import { Link } from "react-router";
 import { useCart } from "../context/CartContext";
-import {
-  categories,
-  getFeaturedItems,
-  menuItems,
-  type Category,
-  type MenuItem,
-} from "../data/menu-data";
+import type { Category, MenuItem } from "../data/menu-data";
 import { ImageWithFallback } from "../components/ImageWithFallback";
-import { restaurante } from "../../restaurante";
+import { useCardapio } from "../dados/CardapioContext";
+import { categoriasComItens } from "../dados/regras";
+import type { ItemCardapio } from "../dados/tipos";
 import { Marcado } from "../components/Marcado";
 
 /** Ícone por categoria; categorias novas usam o ícone de talheres. */
@@ -55,7 +51,7 @@ function MenuRow({
   item,
   onAdd,
 }: {
-  item: MenuItem;
+  item: ItemCardapio;
   onAdd: (item: MenuItem) => void;
 }) {
   return (
@@ -87,15 +83,21 @@ function MenuRow({
             <Clock3 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             {item.prepTime}
           </span>
-          <button
-            type="button"
-            onClick={() => onAdd(item)}
-            aria-label={`Adicionar ${item.name} ao carrinho`}
-            className="flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border border-foreground/40 px-3 text-xs font-medium text-foreground transition-colors hover:bg-primary hover:text-white"
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            <span className="hidden sm:inline">Adicionar</span>
-          </button>
+          {item.esgotado ? (
+            <span className="flex min-h-11 items-center rounded-xl border border-border px-3 text-xs font-medium text-muted-foreground">
+              Esgotado hoje
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onAdd(item)}
+              aria-label={`Adicionar ${item.name} ao carrinho`}
+              className="flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border border-foreground/40 px-3 text-xs font-medium text-foreground transition-colors hover:bg-primary hover:text-white"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden sm:inline">Adicionar</span>
+            </button>
+          )}
         </div>
       </div>
     </article>
@@ -170,7 +172,11 @@ function OrderSummary() {
 export function HomePage() {
   const [searchQuery, setSearchQuery] = useState("");
   const { addItem } = useCart();
-  const featured = getFeaturedItems();
+  const { dados } = useCardapio();
+  const menuItems = dados.itens;
+  const categories = categoriasComItens(dados);
+  const destacados = menuItems.filter((item) => item.featured);
+  const featured = destacados.length ? destacados : menuItems.slice(0, 6);
   const normalizedQuery = searchQuery.trim().toLocaleLowerCase("pt-BR");
   const visibleItems = normalizedQuery
     ? menuItems.filter((item) =>
@@ -189,16 +195,16 @@ export function HomePage() {
         <Marcado rotulo="Sua foto de capa aqui" posicao="dentro" bloco>
         <div className="relative min-h-[224px] overflow-hidden rounded-2xl bg-card sm:min-h-[280px]">
           <ImageWithFallback
-            src={restaurante.capa}
+            src={dados.restaurante.capa}
             alt=""
             className="absolute inset-0 h-full w-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/48 to-black/10" />
           <div className="relative flex min-h-[224px] max-w-xl flex-col justify-end p-5 text-white sm:min-h-[280px] sm:p-8">
-            <p className="text-sm font-medium text-white/80">{restaurante.chamada}</p>
-            <h1 className="mt-1 text-[2rem] text-white sm:text-[2.75rem]">{restaurante.nome}</h1>
+            <p className="text-sm font-medium text-white/80">{dados.restaurante.chamada}</p>
+            <h1 className="mt-1 text-[2rem] text-white sm:text-[2.75rem]">{dados.restaurante.nome}</h1>
             <p className="mt-2 max-w-md text-sm leading-relaxed text-white/85 sm:text-base">
-              {restaurante.descricao}
+              {dados.restaurante.descricao}
             </p>
           </div>
         </div>
@@ -215,7 +221,7 @@ export function HomePage() {
           />
           <input
             type="search"
-            placeholder="Buscar pizzas, entradas e bebidas"
+            placeholder="Buscar no cardápio"
             value={searchQuery}
             onChange={(event) => setSearchQuery(event.target.value)}
             className="min-h-12 w-full rounded-xl border border-border bg-card pl-12 pr-4 text-sm shadow-sm outline-none transition focus:border-foreground/40"
@@ -233,19 +239,19 @@ export function HomePage() {
         <section>
           <div className="flex items-end justify-between gap-4 border-b border-border pb-3">
             <div>
-              <h2>{normalizedQuery ? "Resultados" : "Pizzas artesanais"}</h2>
+              <h2>{normalizedQuery ? "Resultados" : "Destaques"}</h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 {normalizedQuery
                   ? `${visibleItems.length} ${visibleItems.length === 1 ? "item encontrado" : "itens encontrados"}`
-                  : "Feitas com massa de fermentação natural e assadas no forno a lenha."}
+                  : "Escolha um item ou veja o cardápio completo."}
               </p>
             </div>
             {!normalizedQuery && (
               <Link
-                to="/menu?category=pizzas"
+                to="/menu"
                 className="hidden shrink-0 items-center gap-1 text-sm font-medium text-foreground sm:flex"
               >
-                Ver todas
+                Ver cardápio completo
                 <ChevronRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             )}
@@ -264,17 +270,17 @@ export function HomePage() {
               <Pizza className="mx-auto h-8 w-8 text-muted-foreground" strokeWidth={1.5} />
               <h3 className="mt-3">Nenhum item encontrado</h3>
               <p className="mt-1 text-sm text-muted-foreground">
-                Tente buscar por margherita, focaccia, sobremesa ou bebida.
+                Tente buscar pelo nome de um prato ou de uma bebida.
               </p>
             </div>
           )}
 
           {!normalizedQuery && (
             <Link
-              to="/menu?category=pizzas"
+              to="/menu"
               className="mt-4 flex min-h-11 w-full items-center justify-center gap-1 rounded-xl border border-border bg-card text-sm font-medium text-foreground sm:hidden"
             >
-              Ver mais pizzas
+              Ver cardápio completo
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           )}

@@ -11,7 +11,9 @@ import { Navigate, useNavigate } from "react-router";
 import { useCart, type Order } from "../context/CartContext";
 import { linkWhatsApp, mensagemDoPedido } from "../lib/whatsapp";
 import { Marcado } from "../components/Marcado";
-import { restaurante, taxaDeEntrega, type FormaPagamento } from "../../restaurante";
+import { restaurante, type FormaPagamento } from "../../restaurante";
+import { useCardapio } from "../dados/CardapioContext";
+import { taxaDeEntrega } from "../dados/regras";
 
 const icones: Record<FormaPagamento, typeof Smartphone> = {
   pix: Smartphone,
@@ -19,7 +21,7 @@ const icones: Record<FormaPagamento, typeof Smartphone> = {
   debit: CreditCard,
   cash: Banknote,
 };
-const paymentMethods = restaurante.pagamentos.map((p) => ({ ...p, icon: icones[p.id] }));
+const todasAsFormas = restaurante.pagamentos.map((p) => ({ ...p, icon: icones[p.id] }));
 
 const formatCurrency = (value: number) =>
   value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -27,6 +29,10 @@ const formatCurrency = (value: number) =>
 export function CheckoutPage() {
   const navigate = useNavigate();
   const { items, getTotal, placeOrder } = useCart();
+  const { dados, agora } = useCardapio();
+  const paymentMethods = dados.pagamentos
+    .map((id) => todasAsFormas.find((forma) => forma.id === id))
+    .filter((forma) => forma !== undefined);
   const [address, setAddress] = useState("");
   const [complement, setComplement] = useState("");
   const [payment, setPayment] = useState<string>(paymentMethods[0]?.id ?? "");
@@ -34,7 +40,7 @@ export function CheckoutPage() {
   const [addressError, setAddressError] = useState("");
 
   const subtotal = getTotal();
-  const deliveryFee = taxaDeEntrega(subtotal);
+  const deliveryFee = taxaDeEntrega(dados.entrega, subtotal);
   const total = subtotal + deliveryFee;
 
   if (items.length === 0 && !confirmedOrder) {
@@ -42,6 +48,7 @@ export function CheckoutPage() {
   }
 
   const handleOrder = () => {
+    if (!agora.aberto) return;
     if (address.trim().length < 8) {
       setAddressError("Informe rua e número para continuar.");
       return;
@@ -74,7 +81,7 @@ export function CheckoutPage() {
         <div className="mt-7 flex flex-wrap justify-center gap-3">
           <Marcado rotulo="O pedido chega no seu WhatsApp">
           <a
-            href={linkWhatsApp(restaurante.whatsapp, mensagemDoPedido(confirmedOrder, restaurante.nome))}
+            href={linkWhatsApp(dados.restaurante.whatsapp, mensagemDoPedido(confirmedOrder, dados.restaurante.nome))}
             target="_blank"
             rel="noreferrer"
             className="inline-flex min-h-11 items-center rounded-xl bg-[#1F7A4D] px-5 text-sm font-medium text-white transition-colors hover:bg-[#19663f]"
@@ -237,12 +244,18 @@ export function CheckoutPage() {
 
       <div className="fixed inset-x-0 bottom-16 z-30 border-t border-border bg-background/95 p-4 backdrop-blur-md lg:bottom-0">
         <div className="mx-auto max-w-6xl">
+          {!agora.aberto && (
+            <p role="status" className="mb-2 text-center text-sm text-muted-foreground">
+              O restaurante está fechado agora. {agora.mensagem}.
+            </p>
+          )}
           <button
             type="button"
             onClick={handleOrder}
-            className="min-h-12 w-full rounded-xl bg-primary px-5 text-sm font-medium text-white transition-colors hover:bg-[var(--primary-hover)]"
+            disabled={!agora.aberto}
+            className="min-h-12 w-full rounded-xl bg-primary px-5 text-sm font-medium text-white transition-colors hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:bg-secondary disabled:text-muted-foreground"
           >
-            Confirmar pedido · {formatCurrency(total)}
+            {agora.aberto ? <>Confirmar pedido · {formatCurrency(total)}</> : "Fechado agora"}
           </button>
         </div>
       </div>

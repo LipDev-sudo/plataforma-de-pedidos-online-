@@ -1,12 +1,13 @@
 import { Eye, EyeOff, MapPin } from "lucide-react";
 import { useState } from "react";
-import { NavLink, Outlet } from "react-router";
+import { Link, NavLink, Outlet } from "react-router";
 import { BottomNav } from "./BottomNav";
 import { BrandMark } from "./BrandMark";
 import { MarcadoresContext } from "../context/marcadores";
 import { Marcado } from "./Marcado";
 import { SeloAchse } from "./SeloAchse";
 import { restaurante } from "../../restaurante";
+import { useCardapio } from "../dados/CardapioContext";
 
 const desktopLinks = [
   { to: "/", label: "Início" },
@@ -17,6 +18,7 @@ const desktopLinks = [
 
 export function Layout() {
   const [marcadores, setMarcadores] = useState(restaurante.demonstracao);
+  const { agora } = useCardapio();
   return (
     <MarcadoresContext.Provider value={marcadores}>
     <div className="min-h-screen bg-background text-foreground">
@@ -62,6 +64,13 @@ export function Layout() {
         </div>
       </header>
 
+      {!agora.aberto && (
+        <div role="status" className="border-b border-border bg-card px-4 py-3 text-center text-sm">
+          <span className="font-medium text-foreground">Fechado agora.</span>{" "}
+          <span className="text-muted-foreground">{agora.mensagem}. Você pode ver o cardápio, mas os pedidos voltam quando abrirmos.</span>
+        </div>
+      )}
+
       <main className="mx-auto min-h-[calc(100vh-72px)] max-w-6xl bg-background">
         <Outlet />
       </main>
@@ -81,6 +90,11 @@ export function Layout() {
                 {link.rotulo}
               </a>
             ))}
+            {restaurante.demonstracao && (
+              <Link to="/admin" className="inline-flex min-h-11 items-center font-medium transition-colors hover:text-foreground">
+                Ver o painel do restaurante
+              </Link>
+            )}
             {restaurante.selo && <SeloAchse />}
           </div>
         </div>

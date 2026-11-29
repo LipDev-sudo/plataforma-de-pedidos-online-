@@ -1,6 +1,6 @@
 import { AlertTriangle, ArrowLeft } from "lucide-react";
 import { isRouteErrorResponse, Link, useRouteError } from "react-router";
-import { restaurante } from "../../restaurante";
+import { useCardapio } from "../dados/CardapioContext";
 
 export function RouteErrorPage() {
   const error = useRouteError();
@@ -27,6 +27,7 @@ export function RouteErrorPage() {
 }
 
 export function NotFoundPage() {
+  const { restaurante } = useCardapio().dados;
   return (
     <div className="flex min-h-[65vh] flex-col items-center justify-center px-6 text-center">
       <p className="text-sm font-medium text-foreground">Erro 404</p>
