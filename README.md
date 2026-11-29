@@ -4,7 +4,7 @@
 
 Mesaora é uma demonstração funcional de cardápio digital e gestão da jornada de pedidos para restaurantes, lanchonetes e pequenos deliveries. O produto é apresentado por meio do **Forno da Vila**, uma pizzaria artesanal fictícia com menu, linguagem e dados consistentes.
 
-[Abrir demonstração](https://plataforma-de-pedidos-online-two.vercel.app/) · [Ver portfólio](https://lipdev.vercel.app/)
+[Abrir demonstração](https://cardapio-achse.vercel.app/) · [Ver portfólio](https://lipdev.vercel.app/)
 
 ![Mesaora em desktop](docs/screenshots/mesaora-desktop.png)
 

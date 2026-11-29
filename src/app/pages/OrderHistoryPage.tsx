@@ -2,6 +2,7 @@ import { CheckCircle2, ChevronRight, Clock3, Package, Truck } from "lucide-react
 import { useNavigate } from "react-router";
 import { useCart, type Order } from "../context/CartContext";
 import { restaurante } from "../../restaurante";
+import { useCardapio } from "../dados/CardapioContext";
 
 const statusConfig = {
   preparando: {
@@ -25,6 +26,7 @@ const formatCurrency = (value: number) =>
   value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 export function OrderHistoryPage() {
+  const nome = useCardapio().dados.restaurante.nome;
   const { orders, advanceOrderStatus, repeatOrder } = useCart();
   const navigate = useNavigate();
 
@@ -64,7 +66,7 @@ export function OrderHistoryPage() {
         <h1>Seus pedidos</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {restaurante.demonstracao
-            ? `Acompanhe a simulação de preparo e entrega de ${restaurante.nome}.`
+            ? `Acompanhe a simulação de preparo e entrega de ${nome}.`
             : "Pedidos enviados ao restaurante neste aparelho. O andamento é informado pelo WhatsApp."}
         </p>
       </div>

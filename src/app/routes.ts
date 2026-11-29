@@ -7,8 +7,10 @@ import { CartPage } from "./pages/CartPage";
 import { CheckoutPage } from "./pages/CheckoutPage";
 import { OrderHistoryPage } from "./pages/OrderHistoryPage";
 import { NotFoundPage, RouteErrorPage } from "./pages/RouteErrorPage";
+import { AdminPage } from "./pages/admin/AdminPage";
 
 export const router = createBrowserRouter([
+  { path: "/admin", Component: AdminPage, ErrorBoundary: RouteErrorPage },
   {
     path: "/",
     Component: Layout,

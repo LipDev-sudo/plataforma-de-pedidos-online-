@@ -12,8 +12,10 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "jsx": "react-jsx",
     "types": ["vite/client", "node"]
   },
-  "files": ["src/main.tsx", "vite.config.ts", "playwright.config.ts", "tests/e2e/order-flow.spec.ts"]
+  "files": ["src/main.tsx", "vite.config.ts", "playwright.config.ts", "tests/e2e/order-flow.spec.ts"],
+  "include": ["functions/**/*.ts", "tests/unit/**/*.ts"]
 }

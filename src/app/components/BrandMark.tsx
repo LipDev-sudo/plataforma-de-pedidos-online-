@@ -1,7 +1,8 @@
-import { restaurante } from "../../restaurante";
+import { useCardapio } from "../dados/CardapioContext";
 
 /** Logo e nome do restaurante. Sem logo configurada, a demonstração mostra o espaço reservado. */
 export function BrandMark({ compact = false }: { compact?: boolean }) {
+  const { restaurante } = useCardapio().dados;
   return (
     <div className="flex min-w-0 items-center gap-3" aria-label={restaurante.nome}>
       {restaurante.logo ? (

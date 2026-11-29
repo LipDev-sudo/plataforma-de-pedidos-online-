@@ -49,13 +49,10 @@ export const restaurante: ConfigRestaurante = {
     titulo: "Seu Restaurante | Cardápio com pedido pelo WhatsApp",
     descricao:
       "Demonstração Achse de cardápio digital: carrinho, opções por item, taxa de entrega e pedido enviado direto ao WhatsApp do restaurante, sem comissão.",
-    url: "https://plataforma-de-pedidos-online-two.vercel.app/",
+    url: "https://cardapio-achse.vercel.app/",
   },
   rodape: {
     texto: "Demonstração com restaurante fictício. Nenhum pedido ou pagamento real é processado.",
     links: [{ rotulo: "Quero um cardápio assim", href: "https://achse.onrender.com/contato" }],
   },
 };
-
-export const taxaDeEntrega = (subtotal: number) =>
-  restaurante.entrega.gratisAcimaDe !== null && subtotal > restaurante.entrega.gratisAcimaDe ? 0 : restaurante.entrega.taxa;

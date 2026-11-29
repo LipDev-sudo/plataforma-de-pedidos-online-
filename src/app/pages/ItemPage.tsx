@@ -3,8 +3,7 @@ import { useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { ImageWithFallback } from "../components/ImageWithFallback";
 import { useCart } from "../context/CartContext";
-import { getItemById } from "../data/menu-data";
-import { restaurante } from "../../restaurante";
+import { useCardapio } from "../dados/CardapioContext";
 
 const formatCurrency = (value: number) =>
   value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -12,7 +11,8 @@ const formatCurrency = (value: number) =>
 export function ItemPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const item = getItemById(id || "");
+  const { dados } = useCardapio();
+  const item = dados.itens.find((i) => i.id === id);
   const { addItem } = useCart();
   const [quantity, setQuantity] = useState(1);
   const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({});
@@ -81,7 +81,7 @@ export function ItemPage() {
 
         <section>
           <div className="rounded-2xl border border-border bg-card p-5 sm:p-6">
-            <p className="text-sm font-medium text-foreground">{restaurante.nome}</p>
+            <p className="text-sm font-medium text-foreground">{dados.restaurante.nome}</p>
             <div className="mt-2 flex items-start justify-between gap-4">
               <h1>{item.name}</h1>
               <span className="shrink-0 text-xl font-semibold">
@@ -186,10 +186,11 @@ export function ItemPage() {
           <button
             type="button"
             onClick={handleAddToCart}
-            className="flex min-h-12 w-full items-center justify-center gap-3 rounded-xl bg-primary px-5 text-sm font-medium text-white transition-colors hover:bg-[var(--primary-hover)]"
+            disabled={item.esgotado}
+            className="flex min-h-12 w-full items-center justify-center gap-3 rounded-xl bg-primary px-5 text-sm font-medium text-white transition-colors hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:bg-secondary disabled:text-muted-foreground"
           >
             <ShoppingCart className="h-5 w-5" aria-hidden="true" />
-            Adicionar ao carrinho
+            {item.esgotado ? "Esgotado hoje" : "Adicionar ao carrinho"}
             <span className="border-l border-white/35 pl-3">
               {formatCurrency(totalPrice)}
             </span>

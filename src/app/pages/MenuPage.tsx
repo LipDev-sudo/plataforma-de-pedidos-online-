@@ -3,7 +3,8 @@ import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { ImageWithFallback } from "../components/ImageWithFallback";
 import { useCart } from "../context/CartContext";
-import { categories, getItemsByCategory, menuItems } from "../data/menu-data";
+import { useCardapio } from "../dados/CardapioContext";
+import { categoriasComItens } from "../dados/regras";
 
 const formatCurrency = (value: number) =>
   value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -13,9 +14,12 @@ export function MenuPage() {
   const activeCategory = searchParams.get("category") || "all";
   const [search, setSearch] = useState("");
   const { addItem } = useCart();
+  const { dados } = useCardapio();
+  const menuItems = dados.itens;
+  const categories = categoriasComItens(dados);
 
   const filteredItems =
-    activeCategory === "all" ? menuItems : getItemsByCategory(activeCategory);
+    activeCategory === "all" ? menuItems : menuItems.filter((item) => item.category === activeCategory);
   const normalizedSearch = search.trim().toLocaleLowerCase("pt-BR");
   const searchedItems = normalizedSearch
     ? filteredItems.filter((item) =>
@@ -121,14 +125,20 @@ export function MenuPage() {
                     <span className="text-sm font-semibold">
                       {formatCurrency(item.price)}
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => addItem(item, 1, {}, 0)}
-                      aria-label={`Adicionar ${item.name} ao carrinho`}
-                      className="flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-foreground/40 text-foreground transition-colors hover:bg-primary hover:text-white"
-                    >
-                      <Plus className="h-5 w-5" aria-hidden="true" />
-                    </button>
+                    {item.esgotado ? (
+                      <span className="flex min-h-11 items-center rounded-xl border border-border px-3 text-xs font-medium text-muted-foreground">
+                        Esgotado hoje
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => addItem(item, 1, {}, 0)}
+                        aria-label={`Adicionar ${item.name} ao carrinho`}
+                        className="flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-foreground/40 text-foreground transition-colors hover:bg-primary hover:text-white"
+                      >
+                        <Plus className="h-5 w-5" aria-hidden="true" />
+                      </button>
+                    )}
                   </div>
                 </div>
               </article>
