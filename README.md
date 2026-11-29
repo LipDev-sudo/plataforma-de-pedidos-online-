@@ -104,3 +104,34 @@ Hamilton Felipe Soares da Silva · [GitHub](https://github.com/LipDev-sudo) · [
 ## Licença
 
 Distribuído sob a [licença MIT](LICENSE).
+
+## Painel do restaurante (`/admin`)
+
+O restaurante atualiza o cardápio sozinho, sem mexer no código:
+
+- **Hoje:** "Fechar agora" e "Esgotado hoje", que valem na hora.
+- **Cardápio:** itens com foto, preço, categoria e opções (tamanhos, adicionais), categorias e a ordem delas.
+- **Horários:** um horário por dia da semana. Fora dele o cardápio continua visível, mas não aceita pedidos.
+- **Entrega e pagamento:** taxa, entrega grátis acima de um valor e formas de pagamento.
+- **Restaurante:** nome, WhatsApp, cor, logo e capa.
+
+`src/restaurante.ts` e `src/app/data/menu-data.ts` viram o cardápio inicial de cada implantação. Depois do primeiro "Salvar", vale o que está gravado no servidor.
+
+Na demonstração (`demonstracao: true`) o painel funciona, mas as alterações ficam só no navegador de quem está testando.
+
+### Hospedagem no Cloudflare Pages (sem custo)
+
+O painel grava pelas funções em `functions/api`, que rodam no Cloudflare Pages com o KV gratuito.
+
+1. Crie o projeto em **Workers & Pages → Create → Pages**, ligado a este repositório. Use o comando de build `npm run build` e a pasta `dist`.
+2. Em **Storage & Databases → KV**, crie um namespace (por exemplo `cardapio-nome-do-cliente`).
+3. No projeto Pages, em **Settings → Bindings**, adicione um **KV namespace** com o nome de variável `CARDAPIO`, apontando para o namespace criado.
+4. Em **Settings → Variables and Secrets**, crie o segredo `ADMIN_SENHA` com a senha do painel e entregue essa senha ao restaurante.
+5. Refaça o deploy e entre em `https://seu-endereco/admin`.
+
+Sem o KV ou sem a senha, o site funciona com o cardápio inicial e o painel avisa que não está configurado.
+
+## Testes
+
+- `npm run test:unit`: regras (horário, taxa de entrega, validação) e funções do servidor.
+- `npm test`: Playwright, inclusive o painel em `tests/e2e/painel.spec.ts`.

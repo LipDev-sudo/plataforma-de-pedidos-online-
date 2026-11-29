@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "lint": "eslint src tests playwright.config.ts vite.config.ts",
     "test": "playwright test",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:unit": "node --test --experimental-strip-types --no-warnings tests/unit/*.test.ts"
   },
   "dependencies": {
     "lucide-react": "0.487.0",

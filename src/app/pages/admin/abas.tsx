@@ -36,7 +36,7 @@ function Chave({ ligado, aoMudar, rotulo }: { ligado: boolean; aoMudar: (v: bool
       onClick={() => aoMudar(!ligado)}
       className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${ligado ? "bg-primary" : "bg-secondary"}`}
     >
-      <span className={`absolute top-1 h-5 w-5 rounded-full bg-white transition-transform ${ligado ? "translate-x-6" : "translate-x-1"}`} />
+      <span className={`absolute left-0 top-1 h-5 w-5 rounded-full bg-white transition-transform ${ligado ? "translate-x-6" : "translate-x-1"}`} />
     </button>
   );
 }
