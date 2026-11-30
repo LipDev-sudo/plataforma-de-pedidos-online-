@@ -1,3 +1,5 @@
+import { voarAteCarrinho } from "../efeitos/carrinho";
+import { respingarNoClique } from "../efeitos/tinta";
 import { ArrowLeft, Clock3, Minus, Plus, ShoppingCart } from "lucide-react";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router";
@@ -53,8 +55,11 @@ export function ItemPage() {
 
   const totalPrice = (item.price + extraPrice) * quantity;
 
-  const handleAddToCart = () => {
+  const handleAddToCart = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    respingarNoClique(e, "#fff", 80);
     addItem(item, quantity, selectedOptions, extraPrice);
+    // A foto voa até o carrinho e só depois a página muda.
+    await voarAteCarrinho(document.querySelector("img[data-foto-item]"));
     navigate("/cart");
   };
 
@@ -75,6 +80,7 @@ export function ItemPage() {
           <ImageWithFallback
             src={item.image}
             alt={item.name}
+            data-foto-item=""
             className="aspect-[4/3] h-full max-h-[560px] w-full object-cover"
           />
         </div>

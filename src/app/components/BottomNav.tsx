@@ -30,7 +30,7 @@ export function BottomNav() {
               }`
             }
           >
-            <div className="relative">
+            <div className="relative" data-carrinho={item.to === "/cart" ? "" : undefined}>
               <item.icon className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
               {item.to === "/cart" && itemCount > 0 && (
                 <span key={itemCount} className="pulo absolute -right-3 -top-2 flex min-h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-medium text-white">

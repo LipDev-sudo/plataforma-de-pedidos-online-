@@ -1,3 +1,5 @@
+import { voarAteCarrinho } from "../efeitos/carrinho";
+import { respingarNoClique } from "../efeitos/tinta";
 import { Clock3, Plus, Search } from "lucide-react";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
@@ -132,7 +134,11 @@ export function MenuPage() {
                     ) : (
                       <button
                         type="button"
-                        onClick={() => addItem(item, 1, {}, 0)}
+                        onClick={(e) => {
+                          respingarNoClique(e, "var(--primary)", 95);
+                          voarAteCarrinho(e.currentTarget.closest("article, li")?.querySelector("img"));
+                          addItem(item, 1, {}, 0);
+                        }}
                         aria-label={`Adicionar ${item.name} ao carrinho`}
                         className="flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-foreground/40 text-foreground transition-colors hover:bg-primary hover:text-white"
                       >

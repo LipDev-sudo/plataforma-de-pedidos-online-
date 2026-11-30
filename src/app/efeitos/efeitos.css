@@ -56,3 +56,20 @@
 .inclinar[data-ativo] .luz { opacity: 1; }
 .inclinar img { transition: transform .7s var(--ef-ease); }
 .inclinar[data-ativo] img { transform: scale(1.05); }
+
+/* ---------- Cardápio: capa que se abre como um prato e vapor subindo ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .prato { animation: ef-prato 1.2s var(--ef-ease) backwards, ef-zoom 2.6s var(--ef-ease) backwards; }
+  @keyframes ef-prato { from { clip-path: circle(0% at 72% 60%); } to { clip-path: circle(140% at 72% 60%); } }
+
+  .vapor { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .vapor > span { position: absolute; bottom: -40px; width: 90px; height: 220px; border-radius: 50%; background: radial-gradient(ellipse at center, rgb(255 255 255 / .38), transparent 68%); filter: blur(14px); opacity: 0; animation: ef-vapor 7s ease-in-out infinite; }
+  .vapor > span:nth-child(1) { left: 58%; animation-delay: 1.2s; }
+  .vapor > span:nth-child(2) { left: 70%; animation-delay: 3.4s; width: 120px; }
+  .vapor > span:nth-child(3) { left: 82%; animation-delay: 5.4s; }
+  @keyframes ef-vapor {
+    0% { transform: translateY(40px) scaleX(.7) rotate(0deg); opacity: 0; }
+    35% { opacity: .55; }
+    100% { transform: translateY(-200px) scaleX(1.5) rotate(8deg); opacity: 0; }
+  }
+}
