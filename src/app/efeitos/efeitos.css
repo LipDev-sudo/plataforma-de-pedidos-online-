@@ -1,92 +1,23 @@
-/* Efeitos de interface: aparecer ao rolar, título palavra por palavra, brilho no botão,
-   faixa rolando, cartão que inclina com luz e chamada no botão flutuante.
-   Tudo some com "reduzir movimento" ligado no aparelho. */
 :root { --ef-ease: cubic-bezier(.22, 1, .36, 1); }
 
+/* Uma entrada só: o texto da capa sobe de leve. Some com "reduzir movimento". */
 @media (prefers-reduced-motion: no-preference) {
-  html.efeitos [data-revelar] {
-    opacity: 0;
-    transform: translateY(20px);
-    filter: blur(6px);
-    transition: opacity .8s var(--ef-ease), transform .8s var(--ef-ease), filter .8s var(--ef-ease);
-    transition-delay: calc(min(var(--i, 0), 8) * 70ms);
-  }
-  html.efeitos [data-revelar].visivel { opacity: 1; transform: none; filter: none; }
+  .surgir { opacity: 0; animation: ef-surgir .7s var(--ef-ease) forwards; animation-delay: var(--atraso, 0ms); }
+  @keyframes ef-surgir { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
-  .palavras > span { display: inline-block; opacity: 0; transform: translateY(.35em); filter: blur(10px); animation: ef-palavra .9s var(--ef-ease) forwards; animation-delay: calc(var(--i, 0) * 65ms + 120ms); }
-  @keyframes ef-palavra { to { opacity: 1; transform: none; filter: none; } }
+  /* O número do carrinho muda de valor: um toque de escala explica a mudança. */
+  .pulo { animation: ef-pulo .4s var(--ef-ease); }
+  @keyframes ef-pulo { 40% { transform: scale(1.25); } }
 
-  .surgir { opacity: 0; animation: ef-surgir .9s var(--ef-ease) forwards; animation-delay: var(--atraso, 0ms); }
-  @keyframes ef-surgir { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  /* Toque: o botão afunda de leve. */
+  .apertar { transition: transform .12s var(--ef-ease); }
+  .apertar:active { transform: scale(.97); }
 
-  .foto-abrir { animation: ef-foto 1.3s var(--ef-ease) both; animation-delay: var(--atraso, 0ms); }
-  @keyframes ef-foto { from { clip-path: inset(14% 14% 14% 14% round 16px); transform: scale(1.12); opacity: .4; } to { clip-path: inset(0 round 16px); transform: none; opacity: 1; } }
-
-  .zoom-lento { animation: ef-zoom 2.4s var(--ef-ease) both; }
-  @keyframes ef-zoom { from { transform: scale(1.12); } to { transform: none; } }
-
-  .brilho { position: relative; overflow: hidden; isolation: isolate; }
-  .brilho::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / .3) 50%, transparent 70%); transform: translateX(-130%); animation: ef-brilho 5s var(--ef-ease) 1.6s infinite; }
-  @keyframes ef-brilho { 0% { transform: translateX(-130%); } 28%, 100% { transform: translateX(130%); } }
-
-  .faixa-trilho { animation: ef-faixa var(--duracao, 45s) linear infinite; }
-  .faixa:hover .faixa-trilho { animation-play-state: paused; }
-  @keyframes ef-faixa { to { transform: translateX(-50%); } }
-
-  .chamar { position: relative; }
-  .chamar::before { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 0 var(--chamar, currentColor); opacity: .55; animation: ef-chamar 4s var(--ef-ease) 2s infinite; pointer-events: none; }
-  @keyframes ef-chamar { 0% { box-shadow: 0 0 0 0 var(--chamar, currentColor); opacity: .5; } 45%, 100% { box-shadow: 0 0 0 18px var(--chamar, currentColor); opacity: 0; } }
-
-  .pulo { animation: ef-pulo .5s var(--ef-ease); }
-  @keyframes ef-pulo { 30% { transform: scale(1.35); } 60% { transform: scale(.92); } }
-
-  .apertar { transition: transform .15s var(--ef-ease), box-shadow .15s var(--ef-ease); }
-  .apertar:hover { transform: translateY(-2px); }
-  .apertar:active { transform: translateY(1px) scale(.96); }
-}
-
-/* Faixa: lista duplicada; sem movimento ela só fica parada e cortada. */
-.faixa { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
-.faixa-trilho { display: flex; width: max-content; }
-
-/* Cartão que inclina e luz que segue o ponteiro (só com mouse). */
-.inclinar { transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .5s var(--ef-ease); will-change: transform; }
-.inclinar[data-ativo] { transition-duration: .12s; }
-.inclinar .luz { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .3s var(--ef-ease); background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / .16), transparent 45%); }
-.inclinar[data-ativo] .luz { opacity: 1; }
-.inclinar img { transition: transform .7s var(--ef-ease); }
-.inclinar[data-ativo] img { transform: scale(1.05); }
-
-/* ---------- Cardápio: capa que se abre como um prato e vapor subindo ---------- */
-/* Tudo espera a foto carregar (data-capa="pronta"), senão a animação acaba antes de a foto chegar. */
-@media (prefers-reduced-motion: no-preference) {
+  /* Capa: o prato se abre uma vez quando a foto chega (data-capa="pronta"), com o aro. */
   html.efeitos [data-capa="carregando"] .prato { clip-path: circle(0% at 72% 62%); }
-  [data-capa="pronta"] .prato { animation: ef-prato 1.7s cubic-bezier(.65, 0, .25, 1) backwards, ef-zoom 3s var(--ef-ease) backwards; }
+  [data-capa="pronta"] .prato { animation: ef-prato 1.4s cubic-bezier(.65, 0, .25, 1) backwards; }
   @keyframes ef-prato { from { clip-path: circle(0% at 72% 62%); } to { clip-path: circle(120% at 72% 62%); } }
-
-  /* Aro do prato: um anel claro que abre junto com a foto e some. */
-  .aro { position: absolute; left: 72%; top: 62%; width: 0; height: 0; border-radius: 50%; pointer-events: none; opacity: 0; box-shadow: 0 0 0 2px rgb(255 255 255 / .7), 0 0 40px 6px rgb(255 255 255 / .25); }
-  [data-capa="pronta"] .aro { animation: ef-aro 1.7s cubic-bezier(.65, 0, .25, 1); }
-  @keyframes ef-aro {
-    0% { width: 0; height: 0; margin: 0; opacity: 1; }
-    80% { opacity: .8; }
-    100% { width: 2600px; height: 2600px; margin: -1300px 0 0 -1300px; opacity: 0; }
-  }
-
-  .vapor { position: absolute; inset: 0; pointer-events: none; overflow: hidden; mix-blend-mode: screen; }
-  .vapor > span { position: absolute; bottom: 0; width: 120px; height: 200px; border-radius: 50%; background: radial-gradient(ellipse at center, rgb(255 255 255 / .55), rgb(255 255 255 / .14) 45%, transparent 70%); filter: blur(18px); opacity: 0; }
-  [data-capa="pronta"] .vapor > span { animation: ef-vapor 5.5s ease-in-out infinite; }
-  .vapor > span:nth-child(1) { left: 52%; animation-delay: 1.4s; }
-  .vapor > span:nth-child(2) { left: 63%; animation-delay: 2.5s; width: 140px; }
-  .vapor > span:nth-child(3) { left: 74%; animation-delay: 1.9s; }
-  .vapor > span:nth-child(4) { left: 84%; animation-delay: 3.4s; width: 90px; }
-  .vapor > span:nth-child(5) { left: 92%; animation-delay: 4.3s; }
-  /* Sobe balançando de um lado para o outro e se abre, como vapor de verdade. */
-  @keyframes ef-vapor {
-    0% { transform: translate(0, 60px) scale(.5, .6) rotate(-4deg); opacity: 0; }
-    20% { transform: translate(-14px, 0) scale(.8, .8) rotate(4deg); opacity: .75; }
-    45% { transform: translate(16px, -90px) scale(1.1, 1) rotate(-6deg); opacity: .6; }
-    70% { transform: translate(-12px, -170px) scale(1.4, 1.1) rotate(8deg); opacity: .35; }
-    100% { transform: translate(10px, -260px) scale(1.8, 1.2) rotate(-4deg); opacity: 0; }
-  }
+  .aro { position: absolute; left: 72%; top: 62%; width: 0; height: 0; border-radius: 50%; pointer-events: none; opacity: 0; box-shadow: 0 0 0 1.5px rgb(255 255 255 / .6); }
+  [data-capa="pronta"] .aro { animation: ef-aro 1.4s cubic-bezier(.65, 0, .25, 1); }
+  @keyframes ef-aro { 0% { width: 0; height: 0; margin: 0; opacity: 1; } 100% { width: 2600px; height: 2600px; margin: -1300px 0 0 -1300px; opacity: 0; } }
 }

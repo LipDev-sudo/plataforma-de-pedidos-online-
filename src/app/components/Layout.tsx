@@ -3,7 +3,7 @@ import { Abertura3D } from "../efeitos/Abertura3D";
 
 // A cena 3D (e o Three.js) só é baixada quando a abertura vai aparecer.
 const carregarForno = () => import("../efeitos/cenaForno");
-import { useRevelarAoRolar } from "../efeitos/efeitos";
+import "../efeitos/efeitos";
 import { Eye, EyeOff, MapPin } from "lucide-react";
 import { useState } from "react";
 import { Link, NavLink, Outlet } from "react-router";
@@ -23,7 +23,6 @@ const desktopLinks = [
 ];
 
 export function Layout() {
-  useRevelarAoRolar();
   const [marcadores, setMarcadores] = useState(restaurante.demonstracao);
   const { agora, dados } = useCardapio();
   return (

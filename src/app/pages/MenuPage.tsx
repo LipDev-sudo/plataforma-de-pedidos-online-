@@ -1,5 +1,4 @@
 import { voarAteCarrinho } from "../efeitos/carrinho";
-import { respingarNoClique } from "../efeitos/tinta";
 import { Clock3, Plus, Search } from "lucide-react";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
@@ -135,7 +134,6 @@ export function MenuPage() {
                       <button
                         type="button"
                         onClick={(e) => {
-                          respingarNoClique(e, "var(--primary)", 95);
                           voarAteCarrinho(e.currentTarget.closest("article, li")?.querySelector("img"));
                           addItem(item, 1, {}, 0);
                         }}

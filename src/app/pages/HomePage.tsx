@@ -1,6 +1,4 @@
 import { voarAteCarrinho } from "../efeitos/carrinho";
-import { respingarNoClique } from "../efeitos/tinta";
-import { Palavras, atraso } from "../efeitos/efeitos";
 import {
   Bike,
   CakeSlice,
@@ -53,14 +51,12 @@ function CategoryLink({ category }: { category: Category }) {
 function MenuRow({
   item,
   onAdd,
-  indice = 0,
 }: {
   item: ItemCardapio;
   onAdd: (item: MenuItem) => void;
-  indice?: number;
 }) {
   return (
-    <article data-revelar style={atraso(indice % 6)} className="product-row flex gap-3 border-b border-border py-4 last:border-b-0 sm:gap-5">
+    <article className="product-row flex gap-3 border-b border-border py-4 last:border-b-0 sm:gap-5">
       <Link
         to={`/item/${item.id}`}
         tabIndex={-1}
@@ -96,7 +92,6 @@ function MenuRow({
             <button
               type="button"
               onClick={(e) => {
-                respingarNoClique(e, "var(--primary)", 95);
                 voarAteCarrinho(e.currentTarget.closest("article")?.querySelector("img"));
                 onAdd(item);
               }}
@@ -218,10 +213,9 @@ export function HomePage() {
           />
           <span className="aro" aria-hidden="true" />
           <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/48 to-black/10" />
-          <div className="vapor" aria-hidden="true"><span /><span /><span /><span /><span /></div>
           <div className="relative flex min-h-[224px] max-w-xl flex-col justify-end p-5 text-white sm:min-h-[280px] sm:p-8">
             <p className="surgir text-sm font-medium text-white/80">{dados.restaurante.chamada}</p>
-            <h1 className="mt-1 text-[2rem] text-white sm:text-[2.75rem]"><Palavras texto={dados.restaurante.nome} /></h1>
+            <h1 style={{ "--atraso": "120ms" } as React.CSSProperties} className="surgir mt-1 text-[2rem] text-white sm:text-[2.75rem]">{dados.restaurante.nome}</h1>
             <p style={{ "--atraso": "450ms" } as React.CSSProperties} className="surgir mt-2 max-w-md text-sm leading-relaxed text-white/85 sm:text-base">
               {dados.restaurante.descricao}
             </p>
@@ -279,8 +273,8 @@ export function HomePage() {
           {visibleItems.length > 0 ? (
             <Marcado rotulo="Seu cardápio, fotos e preços aqui" posicao="direita" bloco>
               <div>
-                {visibleItems.map((item, indice) => (
-                  <MenuRow key={item.id} item={item} onAdd={handleAdd} indice={indice} />
+                {visibleItems.map((item) => (
+                  <MenuRow key={item.id} item={item} onAdd={handleAdd} />
                 ))}
               </div>
             </Marcado>
