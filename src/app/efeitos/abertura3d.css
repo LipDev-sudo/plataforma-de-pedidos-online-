@@ -4,18 +4,11 @@
 .abertura3d canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transform: scale(1.04); transition: opacity .9s var(--a3-entra), transform 1.4s var(--a3-entra); }
 .abertura3d.rodando canvas { opacity: 1; transform: none; }
 
-/* Vinheta e granulação de filme por cima da cena (leves, sem custo de GPU). */
-.abertura3d::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 45%, rgb(0 0 0 / .55) 100%); }
-.a3-grao { position: absolute; inset: -50%; pointer-events: none; opacity: .09; mix-blend-mode: overlay; z-index: 1;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
-  animation: a3-grao .5s steps(4) infinite; }
-@keyframes a3-grao { 0% { transform: translate(0, 0); } 25% { transform: translate(-6%, 4%); } 50% { transform: translate(5%, -3%); } 75% { transform: translate(-3%, -6%); } 100% { transform: translate(4%, 5%); } }
-
 /* Carregamento: nome pequeno, contador grande com progresso real e uma linha que enche. */
 .a3-carregando { position: absolute; left: 0; right: 0; bottom: 10%; z-index: 2; display: grid; justify-items: center; gap: 10px; transition: opacity .5s var(--a3-sai), transform .6s var(--a3-sai); }
 .abertura3d.rodando .a3-carregando { opacity: 0; transform: translateY(-24px); pointer-events: none; }
-.a3-marca { margin: 0; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: rgb(255 255 255 / .55); }
-.a3-contador { margin: 0; font-size: clamp(56px, 12vw, 120px); font-weight: 300; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.a3-marca { margin: 0; font-size: 14px; color: rgb(255 255 255 / .6); }
+.a3-contador { margin: 0; font-size: clamp(56px, 12vw, 120px); font-weight: 400; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
 .a3-contador span { display: inline-block; min-width: 2.2ch; text-align: right; }
 .a3-barra { width: min(260px, 60vw); height: 2px; background: rgb(255 255 255 / .12); overflow: hidden; border-radius: 2px; }
 .a3-barra i { display: block; height: 100%; background: #fff; transform-origin: left; }
@@ -23,7 +16,7 @@
 /* Nome e chamada revelados por máscara: as letras sobem de trás de uma linha de corte. */
 .abertura3d-texto { position: absolute; left: 0; right: 0; bottom: 12%; z-index: 2; display: grid; justify-items: center; gap: 8px; padding: 0 24px; text-align: center; text-shadow: 0 6px 40px rgb(0 0 0 / .65); pointer-events: none; }
 .abertura3d-texto img { max-height: 48px; max-width: 180px; object-fit: contain; opacity: 0; transform: translateY(12px); }
-.abertura3d-sub { margin: 0; overflow: hidden; font-size: 14px; letter-spacing: .04em; color: rgb(255 255 255 / .78); }
+.abertura3d-sub { margin: 0; overflow: hidden; font-size: 14px; color: rgb(255 255 255 / .78); }
 .abertura3d-sub span { display: inline-block; transform: translateY(110%); }
 .abertura3d-titulo { margin: 0; overflow: hidden; padding: 0 .04em .12em; font-size: clamp(38px, 7.5vw, 82px); font-weight: 500; letter-spacing: -.035em; line-height: 1.02; }
 .abertura3d-titulo > span { display: inline-block; transform: translateY(115%); }
@@ -33,7 +26,7 @@
 @keyframes a3-mascara { to { transform: none; } }
 @keyframes a3-subir { to { opacity: 1; transform: none; } }
 
-.a3-pular { position: absolute; right: 20px; bottom: 20px; z-index: 3; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid rgb(255 255 255 / .25); background: rgb(0 0 0 / .35); color: rgb(255 255 255 / .85); font: 500 13px/1 inherit; letter-spacing: .04em; cursor: pointer; backdrop-filter: blur(6px); }
+.a3-pular { position: absolute; right: 20px; bottom: 20px; z-index: 3; min-height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid rgb(255 255 255 / .16); background: rgb(0 0 0 / .4); color: rgb(255 255 255 / .85); font: 500 14px/1 inherit; cursor: pointer; transition: background-color .15s ease; }
 .a3-pular:hover { background: rgb(255 255 255 / .12); }
 .a3-pular:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 

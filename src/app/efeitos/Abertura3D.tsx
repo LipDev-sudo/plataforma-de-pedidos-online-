@@ -97,7 +97,6 @@ export function Abertura3D<O>({ carregar, opcoes, titulo, subtitulo, logo, reser
   return (
     <div className={`abertura3d ${tema} ${rodando ? 'rodando' : ''} ${fase === 'saindo' ? 'saindo' : ''}`}>
       <canvas ref={canvas} aria-hidden="true" />
-      <div className="a3-grao" aria-hidden="true" />
       <div className="a3-carregando" aria-live="polite">
         <p className="a3-marca">{titulo}</p>
         <p className="a3-contador"><span>{pct}</span>%</p>

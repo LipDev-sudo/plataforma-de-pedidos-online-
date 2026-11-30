@@ -84,7 +84,7 @@ export function CheckoutPage() {
             href={linkWhatsApp(dados.restaurante.whatsapp, mensagemDoPedido(confirmedOrder, dados.restaurante.nome))}
             target="_blank"
             rel="noreferrer"
-            className="brilho apertar inline-flex min-h-11 items-center rounded-xl bg-[#1F7A4D] px-5 text-sm font-medium text-white transition-colors hover:bg-[#19663f]"
+            className="apertar inline-flex min-h-11 items-center rounded-xl bg-[#1F7A4D] px-5 text-sm font-medium text-white transition-colors hover:bg-[#19663f]"
           >
             Enviar pedido pelo WhatsApp
           </a>

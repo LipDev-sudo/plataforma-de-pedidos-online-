@@ -1,5 +1,4 @@
 import { voarAteCarrinho } from "../efeitos/carrinho";
-import { respingarNoClique } from "../efeitos/tinta";
 import { ArrowLeft, Clock3, Minus, Plus, ShoppingCart } from "lucide-react";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router";
@@ -55,8 +54,7 @@ export function ItemPage() {
 
   const totalPrice = (item.price + extraPrice) * quantity;
 
-  const handleAddToCart = async (e: React.MouseEvent<HTMLButtonElement>) => {
-    respingarNoClique(e, "#fff", 80);
+  const handleAddToCart = async () => {
     addItem(item, quantity, selectedOptions, extraPrice);
     // A foto voa até o carrinho e só depois a página muda.
     await voarAteCarrinho(document.querySelector("img[data-foto-item]"));
@@ -193,7 +191,7 @@ export function ItemPage() {
             type="button"
             onClick={handleAddToCart}
             disabled={item.esgotado}
-            className="brilho apertar flex min-h-12 w-full items-center justify-center gap-3 rounded-xl bg-primary px-5 text-sm font-medium text-white transition-colors hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:bg-secondary disabled:text-muted-foreground"
+            className="apertar flex min-h-12 w-full items-center justify-center gap-3 rounded-xl bg-primary px-5 text-sm font-medium text-white transition-colors hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:bg-secondary disabled:text-muted-foreground"
           >
             <ShoppingCart className="h-5 w-5" aria-hidden="true" />
             {item.esgotado ? "Esgotado hoje" : "Adicionar ao carrinho"}
