@@ -44,7 +44,7 @@
   "description": "Cardápio digital com pedido pelo WhatsApp, com a marca do restaurante (demonstração Achse).",
   "author": "Hamilton Felipe Soares da Silva",
   "license": "MIT",
-  "homepage": "https://plataforma-de-pedidos-online-two.vercel.app/",
+  "homepage": "https://cardapio-achse.pages.dev/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/LipDev-sudo/plataforma-de-pedidos-online-.git"
