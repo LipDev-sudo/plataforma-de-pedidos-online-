@@ -1,3 +1,4 @@
+import { Palavras, atraso } from "../efeitos/efeitos";
 import {
   Bike,
   CakeSlice,
@@ -50,12 +51,14 @@ function CategoryLink({ category }: { category: Category }) {
 function MenuRow({
   item,
   onAdd,
+  indice = 0,
 }: {
   item: ItemCardapio;
   onAdd: (item: MenuItem) => void;
+  indice?: number;
 }) {
   return (
-    <article className="product-row flex gap-3 border-b border-border py-4 last:border-b-0 sm:gap-5">
+    <article data-revelar style={atraso(indice % 6)} className="product-row flex gap-3 border-b border-border py-4 last:border-b-0 sm:gap-5">
       <Link
         to={`/item/${item.id}`}
         tabIndex={-1}
@@ -92,7 +95,7 @@ function MenuRow({
               type="button"
               onClick={() => onAdd(item)}
               aria-label={`Adicionar ${item.name} ao carrinho`}
-              className="flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border border-foreground/40 px-3 text-xs font-medium text-foreground transition-colors hover:bg-primary hover:text-white"
+              className="apertar flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border border-foreground/40 px-3 text-xs font-medium text-foreground transition-colors hover:bg-primary hover:text-white"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               <span className="hidden sm:inline">Adicionar</span>
@@ -197,13 +200,13 @@ export function HomePage() {
           <ImageWithFallback
             src={dados.restaurante.capa}
             alt=""
-            className="absolute inset-0 h-full w-full object-cover"
+            className="zoom-lento absolute inset-0 h-full w-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/48 to-black/10" />
           <div className="relative flex min-h-[224px] max-w-xl flex-col justify-end p-5 text-white sm:min-h-[280px] sm:p-8">
-            <p className="text-sm font-medium text-white/80">{dados.restaurante.chamada}</p>
-            <h1 className="mt-1 text-[2rem] text-white sm:text-[2.75rem]">{dados.restaurante.nome}</h1>
-            <p className="mt-2 max-w-md text-sm leading-relaxed text-white/85 sm:text-base">
+            <p className="surgir text-sm font-medium text-white/80">{dados.restaurante.chamada}</p>
+            <h1 className="mt-1 text-[2rem] text-white sm:text-[2.75rem]"><Palavras texto={dados.restaurante.nome} /></h1>
+            <p style={{ "--atraso": "450ms" } as React.CSSProperties} className="surgir mt-2 max-w-md text-sm leading-relaxed text-white/85 sm:text-base">
               {dados.restaurante.descricao}
             </p>
           </div>
@@ -260,8 +263,8 @@ export function HomePage() {
           {visibleItems.length > 0 ? (
             <Marcado rotulo="Seu cardápio, fotos e preços aqui" posicao="direita" bloco>
               <div>
-                {visibleItems.map((item) => (
-                  <MenuRow key={item.id} item={item} onAdd={handleAdd} />
+                {visibleItems.map((item, indice) => (
+                  <MenuRow key={item.id} item={item} onAdd={handleAdd} indice={indice} />
                 ))}
               </div>
             </Marcado>
