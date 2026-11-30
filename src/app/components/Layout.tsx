@@ -1,4 +1,8 @@
 import { Abertura } from "../efeitos/Abertura";
+import { Abertura3D } from "../efeitos/Abertura3D";
+
+// A cena 3D (e o Three.js) só é baixada quando a abertura vai aparecer.
+const carregarForno = () => import("../efeitos/cenaForno");
 import { useRevelarAoRolar } from "../efeitos/efeitos";
 import { Eye, EyeOff, MapPin } from "lucide-react";
 import { useState } from "react";
@@ -76,7 +80,14 @@ export function Layout() {
       )}
 
       <main className="mx-auto min-h-[calc(100vh-72px)] max-w-6xl bg-background">
-        <Abertura nome={dados.restaurante.nome} chamada={dados.restaurante.chamada} logo={dados.restaurante.logo} />
+        <Abertura3D
+          carregar={carregarForno}
+          opcoes={{ cor: dados.restaurante.cor }}
+          titulo={dados.restaurante.nome}
+          subtitulo={dados.restaurante.chamada}
+          logo={dados.restaurante.logo}
+          reserva={<Abertura nome={dados.restaurante.nome} chamada={dados.restaurante.chamada} logo={dados.restaurante.logo} />}
+        />
         <Outlet />
       </main>
 
