@@ -40,7 +40,7 @@ function CategoryLink({ category }: { category: Category }) {
   return (
     <Link
       to={`/menu?category=${category.id}`}
-      className="group flex min-w-[76px] flex-col items-center gap-2 border-b-2 border-transparent px-2 py-3 text-xs font-semibold text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground sm:min-w-[112px] sm:flex-row sm:justify-center"
+      className="group flex min-w-[76px] flex-col items-center gap-2 border-b-2 border-transparent px-2 py-3 text-xs font-semibold text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground sm:min-h-11 sm:min-w-0 sm:flex-row sm:justify-center sm:rounded-full sm:border sm:border-border sm:bg-card sm:px-4 sm:py-2 sm:text-sm sm:font-medium sm:text-foreground/85 sm:hover:bg-secondary"
     >
       <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
       {category.name}
@@ -214,7 +214,8 @@ export function HomePage() {
           <span className="aro" aria-hidden="true" />
           <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/48 to-black/10" />
           <div className="relative flex min-h-[224px] max-w-xl flex-col justify-end p-5 text-white sm:min-h-[280px] sm:p-8">
-            <p className="surgir text-sm font-medium text-white/80">{dados.restaurante.chamada}</p>
+            {/* No computador a chamada já aparece no cabeçalho, ao lado do nome. */}
+            <p className="surgir text-sm font-medium text-white/80 sm:hidden">{dados.restaurante.chamada}</p>
             <h1 style={{ "--atraso": "120ms" } as React.CSSProperties} className="surgir mt-1 text-[2rem] text-white sm:text-[2.75rem]">{dados.restaurante.nome}</h1>
             <p style={{ "--atraso": "450ms" } as React.CSSProperties} className="surgir mt-2 max-w-md text-sm leading-relaxed text-white/85 sm:text-base">
               {dados.restaurante.descricao}
@@ -241,7 +242,7 @@ export function HomePage() {
           />
         </label>
 
-        <div className="mt-3 flex overflow-x-auto border-b border-border scrollbar-hide">
+        <div className="mt-3 flex overflow-x-auto border-b border-border scrollbar-hide sm:mt-4 sm:gap-2 sm:border-b-0">
           {categories.map((category) => (
             <CategoryLink key={category.id} category={category} />
           ))}
@@ -259,15 +260,6 @@ export function HomePage() {
                   : "Escolha um item ou veja o cardápio completo."}
               </p>
             </div>
-            {!normalizedQuery && (
-              <Link
-                to="/menu"
-                className="hidden shrink-0 items-center gap-1 text-sm font-medium text-foreground sm:flex"
-              >
-                Ver cardápio completo
-                <ChevronRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            )}
           </div>
 
           {visibleItems.length > 0 ? (
@@ -291,7 +283,7 @@ export function HomePage() {
           {!normalizedQuery && (
             <Link
               to="/menu"
-              className="mt-4 flex min-h-11 w-full items-center justify-center gap-1 rounded-xl border border-border bg-card text-sm font-medium text-foreground sm:hidden"
+              className="mt-4 flex min-h-11 w-full items-center justify-center gap-1 rounded-xl border border-border bg-card text-sm font-medium text-foreground transition-colors hover:bg-secondary"
             >
               Ver cardápio completo
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
