@@ -1,3 +1,4 @@
+import { Abertura } from "../efeitos/Abertura";
 import { useRevelarAoRolar } from "../efeitos/efeitos";
 import { Eye, EyeOff, MapPin } from "lucide-react";
 import { useState } from "react";
@@ -20,7 +21,7 @@ const desktopLinks = [
 export function Layout() {
   useRevelarAoRolar();
   const [marcadores, setMarcadores] = useState(restaurante.demonstracao);
-  const { agora } = useCardapio();
+  const { agora, dados } = useCardapio();
   return (
     <MarcadoresContext.Provider value={marcadores}>
     <div className="min-h-screen bg-background text-foreground">
@@ -75,6 +76,7 @@ export function Layout() {
       )}
 
       <main className="mx-auto min-h-[calc(100vh-72px)] max-w-6xl bg-background">
+        <Abertura nome={dados.restaurante.nome} chamada={dados.restaurante.chamada} logo={dados.restaurante.logo} />
         <Outlet />
       </main>
 

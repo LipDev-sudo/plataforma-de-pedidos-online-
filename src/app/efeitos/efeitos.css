@@ -58,18 +58,35 @@
 .inclinar[data-ativo] img { transform: scale(1.05); }
 
 /* ---------- Cardápio: capa que se abre como um prato e vapor subindo ---------- */
+/* Tudo espera a foto carregar (data-capa="pronta"), senão a animação acaba antes de a foto chegar. */
 @media (prefers-reduced-motion: no-preference) {
-  .prato { animation: ef-prato 1.2s var(--ef-ease) backwards, ef-zoom 2.6s var(--ef-ease) backwards; }
-  @keyframes ef-prato { from { clip-path: circle(0% at 72% 60%); } to { clip-path: circle(140% at 72% 60%); } }
+  html.efeitos [data-capa="carregando"] .prato { clip-path: circle(0% at 72% 62%); }
+  [data-capa="pronta"] .prato { animation: ef-prato 1.7s cubic-bezier(.65, 0, .25, 1) backwards, ef-zoom 3s var(--ef-ease) backwards; }
+  @keyframes ef-prato { from { clip-path: circle(0% at 72% 62%); } to { clip-path: circle(120% at 72% 62%); } }
 
-  .vapor { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-  .vapor > span { position: absolute; bottom: -40px; width: 90px; height: 220px; border-radius: 50%; background: radial-gradient(ellipse at center, rgb(255 255 255 / .38), transparent 68%); filter: blur(14px); opacity: 0; animation: ef-vapor 7s ease-in-out infinite; }
-  .vapor > span:nth-child(1) { left: 58%; animation-delay: 1.2s; }
-  .vapor > span:nth-child(2) { left: 70%; animation-delay: 3.4s; width: 120px; }
-  .vapor > span:nth-child(3) { left: 82%; animation-delay: 5.4s; }
+  /* Aro do prato: um anel claro que abre junto com a foto e some. */
+  .aro { position: absolute; left: 72%; top: 62%; width: 0; height: 0; border-radius: 50%; pointer-events: none; opacity: 0; box-shadow: 0 0 0 2px rgb(255 255 255 / .7), 0 0 40px 6px rgb(255 255 255 / .25); }
+  [data-capa="pronta"] .aro { animation: ef-aro 1.7s cubic-bezier(.65, 0, .25, 1); }
+  @keyframes ef-aro {
+    0% { width: 0; height: 0; margin: 0; opacity: 1; }
+    80% { opacity: .8; }
+    100% { width: 2600px; height: 2600px; margin: -1300px 0 0 -1300px; opacity: 0; }
+  }
+
+  .vapor { position: absolute; inset: 0; pointer-events: none; overflow: hidden; mix-blend-mode: screen; }
+  .vapor > span { position: absolute; bottom: 0; width: 120px; height: 200px; border-radius: 50%; background: radial-gradient(ellipse at center, rgb(255 255 255 / .55), rgb(255 255 255 / .14) 45%, transparent 70%); filter: blur(18px); opacity: 0; }
+  [data-capa="pronta"] .vapor > span { animation: ef-vapor 5.5s ease-in-out infinite; }
+  .vapor > span:nth-child(1) { left: 52%; animation-delay: 1.4s; }
+  .vapor > span:nth-child(2) { left: 63%; animation-delay: 2.5s; width: 140px; }
+  .vapor > span:nth-child(3) { left: 74%; animation-delay: 1.9s; }
+  .vapor > span:nth-child(4) { left: 84%; animation-delay: 3.4s; width: 90px; }
+  .vapor > span:nth-child(5) { left: 92%; animation-delay: 4.3s; }
+  /* Sobe balançando de um lado para o outro e se abre, como vapor de verdade. */
   @keyframes ef-vapor {
-    0% { transform: translateY(40px) scaleX(.7) rotate(0deg); opacity: 0; }
-    35% { opacity: .55; }
-    100% { transform: translateY(-200px) scaleX(1.5) rotate(8deg); opacity: 0; }
+    0% { transform: translate(0, 60px) scale(.5, .6) rotate(-4deg); opacity: 0; }
+    20% { transform: translate(-14px, 0) scale(.8, .8) rotate(4deg); opacity: .75; }
+    45% { transform: translate(16px, -90px) scale(1.1, 1) rotate(-6deg); opacity: .6; }
+    70% { transform: translate(-12px, -170px) scale(1.4, 1.1) rotate(8deg); opacity: .35; }
+    100% { transform: translate(10px, -260px) scale(1.8, 1.2) rotate(-4deg); opacity: 0; }
   }
 }
