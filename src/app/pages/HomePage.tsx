@@ -15,7 +15,7 @@ import {
   ShoppingBag,
   Wheat,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { useCart } from "../context/CartContext";
 import type { Category, MenuItem } from "../data/menu-data";
@@ -197,19 +197,28 @@ export function HomePage() {
     : featured;
 
   const handleAdd = (item: MenuItem) => addItem(item, 1, {}, 0);
+  // A capa só anima depois que a foto chega (com um limite, caso o evento de carga se perca).
+  const [capaPronta, setCapaPronta] = useState(false);
+  useEffect(() => {
+    const limite = window.setTimeout(() => setCapaPronta(true), 3000);
+    return () => window.clearTimeout(limite);
+  }, []);
 
   return (
     <div className="pb-8 lg:pb-12">
       <section className="p-4 sm:p-6">
         <Marcado rotulo="Sua foto de capa aqui" posicao="dentro" bloco>
-        <div className="relative min-h-[224px] overflow-hidden rounded-2xl bg-card sm:min-h-[280px]">
+        <div data-capa={capaPronta ? "pronta" : "carregando"} className="relative min-h-[224px] overflow-hidden rounded-2xl bg-card sm:min-h-[280px]">
           <ImageWithFallback
             src={dados.restaurante.capa}
             alt=""
+            onLoad={() => setCapaPronta(true)}
+            onError={() => setCapaPronta(true)}
             className="prato absolute inset-0 h-full w-full object-cover"
           />
-          <div className="vapor" aria-hidden="true"><span /><span /><span /></div>
+          <span className="aro" aria-hidden="true" />
           <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/48 to-black/10" />
+          <div className="vapor" aria-hidden="true"><span /><span /><span /><span /><span /></div>
           <div className="relative flex min-h-[224px] max-w-xl flex-col justify-end p-5 text-white sm:min-h-[280px] sm:p-8">
             <p className="surgir text-sm font-medium text-white/80">{dados.restaurante.chamada}</p>
             <h1 className="mt-1 text-[2rem] text-white sm:text-[2.75rem]"><Palavras texto={dados.restaurante.nome} /></h1>
