@@ -122,11 +122,11 @@ export function Layout() {
           type="button"
           onClick={() => setMarcadores((v) => !v)}
           aria-pressed={marcadores}
-          className="fixed bottom-20 left-4 z-40 inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-secondary px-4 text-sm font-medium text-foreground shadow-[0_8px_24px_rgba(0,0,0,0.35)] transition-colors hover:bg-[#262a31] lg:bottom-6 lg:left-6"
+          aria-label={marcadores ? "Ocultar marcações" : "Ver onde entra sua marca"}
+          className="fixed bottom-20 left-4 z-40 inline-flex size-11 items-center justify-center gap-2 rounded-full border border-border bg-secondary/85 text-[13px] font-medium text-muted-foreground backdrop-blur-md transition-colors hover:bg-[#262a31] hover:text-foreground lg:bottom-24 lg:left-auto lg:right-6 lg:w-auto lg:px-4"
         >
           {marcadores ? <EyeOff className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> : <Eye className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />}
-          <span className="hidden sm:inline">{marcadores ? "Ocultar marcações" : "Ver onde entra sua marca"}</span>
-          <span className="sm:hidden">Marcações</span>
+          <span className="hidden lg:inline">{marcadores ? "Ocultar marcações" : "Ver onde entra sua marca"}</span>
         </button>
       )}
     </div>

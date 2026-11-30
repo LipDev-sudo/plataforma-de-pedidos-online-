@@ -142,3 +142,8 @@
 }
 
 .marcado-ativo.marcado-bloco { display: block; }
+
+/* No celular a etiqueta à direita encostava no subtítulo: abre espaço acima do bloco. */
+@media (max-width: 639px) {
+  .marcado-ativo.marcado-bloco:has(> .marcador-direita) { margin-top: 2.25rem; }
+}
