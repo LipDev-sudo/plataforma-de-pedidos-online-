@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://cardapio-achse.vercel.app/sitemap.xml
+Sitemap: https://cardapio-achse.pages.dev/sitemap.xml
