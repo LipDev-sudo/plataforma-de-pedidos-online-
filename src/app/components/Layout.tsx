@@ -1,3 +1,4 @@
+import { useRevelarAoRolar } from "../efeitos/efeitos";
 import { Eye, EyeOff, MapPin } from "lucide-react";
 import { useState } from "react";
 import { Link, NavLink, Outlet } from "react-router";
@@ -17,6 +18,7 @@ const desktopLinks = [
 ];
 
 export function Layout() {
+  useRevelarAoRolar();
   const [marcadores, setMarcadores] = useState(restaurante.demonstracao);
   const { agora } = useCardapio();
   return (

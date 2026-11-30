@@ -187,7 +187,7 @@ export function ItemPage() {
             type="button"
             onClick={handleAddToCart}
             disabled={item.esgotado}
-            className="flex min-h-12 w-full items-center justify-center gap-3 rounded-xl bg-primary px-5 text-sm font-medium text-white transition-colors hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:bg-secondary disabled:text-muted-foreground"
+            className="brilho apertar flex min-h-12 w-full items-center justify-center gap-3 rounded-xl bg-primary px-5 text-sm font-medium text-white transition-colors hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:bg-secondary disabled:text-muted-foreground"
           >
             <ShoppingCart className="h-5 w-5" aria-hidden="true" />
             {item.esgotado ? "Esgotado hoje" : "Adicionar ao carrinho"}
