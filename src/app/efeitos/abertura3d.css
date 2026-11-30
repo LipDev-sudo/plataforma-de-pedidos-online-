@@ -1,14 +1,46 @@
-/* Abertura 3D: canvas em tela cheia e o nome por cima, perto da base. */
-.abertura3d { position: fixed; inset: 0; z-index: 200; background: #050403; cursor: pointer; overflow: hidden; }
-.abertura3d canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .6s ease; }
-.abertura3d.rodando canvas { opacity: 1; }
-.abertura3d-texto { position: absolute; left: 0; right: 0; bottom: 12%; display: grid; justify-items: center; gap: 6px; padding: 0 24px; text-align: center; color: #fff; text-shadow: 0 4px 30px rgb(0 0 0 / .6); pointer-events: none; }
-.abertura3d-texto img { max-height: 48px; max-width: 180px; object-fit: contain; opacity: 0; animation: a3-subir .8s cubic-bezier(.22, 1, .36, 1) 1s forwards; }
-.abertura3d-sub { margin: 0; font-size: 14px; letter-spacing: .02em; color: rgb(255 255 255 / .75); opacity: 0; animation: a3-subir .8s cubic-bezier(.22, 1, .36, 1) 1.1s forwards; }
-.abertura3d-titulo { margin: 0; font-size: clamp(36px, 7vw, 76px); font-weight: 500; letter-spacing: -.03em; line-height: 1.02; }
-.abertura3d-titulo > span { display: inline-block; opacity: 0; transform: translateY(.6em) rotateX(-70deg); transform-origin: 50% 100%; filter: blur(8px); animation: a3-letra .9s cubic-bezier(.22, 1, .36, 1) forwards; }
-.abertura3d:not(.rodando) .abertura3d-texto * { animation-play-state: paused; }
-.abertura3d.saindo { pointer-events: none; animation: a3-sair .8s cubic-bezier(.7, 0, .3, 1) forwards; }
-@keyframes a3-letra { to { opacity: 1; transform: none; filter: none; } }
-@keyframes a3-subir { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-@keyframes a3-sair { to { opacity: 0; transform: scale(1.08); filter: blur(6px); } }
+/* Abertura 3D. Curvas do Material 3: entrada desacelera, saída acelera. */
+:root { --a3-entra: cubic-bezier(.05, .7, .1, 1); --a3-sai: cubic-bezier(.3, 0, .8, .15); }
+.abertura3d { position: fixed; inset: 0; z-index: 200; background: #050403; overflow: hidden; color: #fff; }
+.abertura3d canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transform: scale(1.04); transition: opacity .9s var(--a3-entra), transform 1.4s var(--a3-entra); }
+.abertura3d.rodando canvas { opacity: 1; transform: none; }
+
+/* Vinheta e granulação de filme por cima da cena (leves, sem custo de GPU). */
+.abertura3d::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 45%, rgb(0 0 0 / .55) 100%); }
+.a3-grao { position: absolute; inset: -50%; pointer-events: none; opacity: .09; mix-blend-mode: overlay; z-index: 1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+  animation: a3-grao .5s steps(4) infinite; }
+@keyframes a3-grao { 0% { transform: translate(0, 0); } 25% { transform: translate(-6%, 4%); } 50% { transform: translate(5%, -3%); } 75% { transform: translate(-3%, -6%); } 100% { transform: translate(4%, 5%); } }
+
+/* Carregamento: nome pequeno, contador grande com progresso real e uma linha que enche. */
+.a3-carregando { position: absolute; left: 0; right: 0; bottom: 10%; z-index: 2; display: grid; justify-items: center; gap: 10px; transition: opacity .5s var(--a3-sai), transform .6s var(--a3-sai); }
+.abertura3d.rodando .a3-carregando { opacity: 0; transform: translateY(-24px); pointer-events: none; }
+.a3-marca { margin: 0; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: rgb(255 255 255 / .55); }
+.a3-contador { margin: 0; font-size: clamp(56px, 12vw, 120px); font-weight: 300; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.a3-contador span { display: inline-block; min-width: 2.2ch; text-align: right; }
+.a3-barra { width: min(260px, 60vw); height: 2px; background: rgb(255 255 255 / .12); overflow: hidden; border-radius: 2px; }
+.a3-barra i { display: block; height: 100%; background: #fff; transform-origin: left; }
+
+/* Nome e chamada revelados por máscara: as letras sobem de trás de uma linha de corte. */
+.abertura3d-texto { position: absolute; left: 0; right: 0; bottom: 12%; z-index: 2; display: grid; justify-items: center; gap: 8px; padding: 0 24px; text-align: center; text-shadow: 0 6px 40px rgb(0 0 0 / .65); pointer-events: none; }
+.abertura3d-texto img { max-height: 48px; max-width: 180px; object-fit: contain; opacity: 0; transform: translateY(12px); }
+.abertura3d-sub { margin: 0; overflow: hidden; font-size: 14px; letter-spacing: .04em; color: rgb(255 255 255 / .78); }
+.abertura3d-sub span { display: inline-block; transform: translateY(110%); }
+.abertura3d-titulo { margin: 0; overflow: hidden; padding: 0 .04em .12em; font-size: clamp(38px, 7.5vw, 82px); font-weight: 500; letter-spacing: -.035em; line-height: 1.02; }
+.abertura3d-titulo > span { display: inline-block; transform: translateY(115%); }
+.abertura3d.rodando .abertura3d-texto img { animation: a3-subir .9s var(--a3-entra) .6s forwards; }
+.abertura3d.rodando .abertura3d-sub span { animation: a3-mascara .9s var(--a3-entra) .7s forwards; }
+.abertura3d.rodando .abertura3d-titulo > span { animation: a3-mascara 1s var(--a3-entra) forwards; }
+@keyframes a3-mascara { to { transform: none; } }
+@keyframes a3-subir { to { opacity: 1; transform: none; } }
+
+.a3-pular { position: absolute; right: 20px; bottom: 20px; z-index: 3; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid rgb(255 255 255 / .25); background: rgb(0 0 0 / .35); color: rgb(255 255 255 / .85); font: 500 13px/1 inherit; letter-spacing: .04em; cursor: pointer; backdrop-filter: blur(6px); }
+.a3-pular:hover { background: rgb(255 255 255 / .12); }
+.a3-pular:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+/* Saída: a cortina sobe acelerando; a página por baixo "assenta" (sai de leve escala e desfoque). */
+.abertura3d.saindo { pointer-events: none; animation: a3-cortina .95s var(--a3-sai) forwards; }
+.abertura3d.saindo .abertura3d-texto { animation: a3-texto-sai .6s var(--a3-sai) forwards; }
+@keyframes a3-cortina { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 100% 0); } }
+@keyframes a3-texto-sai { to { transform: translateY(-40px); opacity: 0; } }
+html.a3-entrada #root { animation: a3-assentar 1.3s var(--a3-entra) both; }
+@keyframes a3-assentar { from { transform: scale(1.035) translateY(18px); filter: blur(4px); opacity: .4; } to { transform: none; filter: none; opacity: 1; } }

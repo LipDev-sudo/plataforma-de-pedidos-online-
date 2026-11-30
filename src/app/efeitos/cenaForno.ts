@@ -1,12 +1,12 @@
 import * as THREE from 'three';
-import { entre, entrada, montarBase, saida, suave } from './montagem';
+import { acelerar, desacelerar, entre, montarBase, pousar } from './montagem';
 
 /**
  * Abertura do cardápio: a câmera entra pela boca de um forno a lenha (abóbada de tijolos),
  * o fogo tremula no fundo, as brasas sobem e a pizza sai do forno girando até encher a tela.
  */
-export default function cenaForno(canvas: HTMLCanvasElement, opcoes: { cor: string }) {
-  const base = montarBase(canvas, '#070403');
+export default function cenaForno(canvas: HTMLCanvasElement, opcoes: { cor: string }, progresso: (p: number) => void) {
+  const base = montarBase(canvas, '#070403', { progresso, brilho: { forca: 0.85, limiar: 0.6, raio: 0.55 } });
   const { cena } = base;
   cena.fog = new THREE.Fog('#070403', 7, 20);
 
@@ -71,7 +71,7 @@ export default function cenaForno(canvas: HTMLCanvasElement, opcoes: { cor: stri
   cena.add(lenha);
 
   // Brasas (partículas que brilham e somam luz).
-  const n = 360;
+  const n = base.qualidade === "alta" ? 360 : 150;
   const posicoes = new Float32Array(n * 3);
   const velocidades = new Float32Array(n);
   for (let i = 0; i < n; i++) {
@@ -113,7 +113,7 @@ export default function cenaForno(canvas: HTMLCanvasElement, opcoes: { cor: stri
   base.comecar((t, dt) => {
     const { camera } = base;
     // Câmera: de fora do forno até a boca (0–2,6 s), balançando de leve.
-    const ida = suave(entre(t, 0, 2.6));
+    const ida = desacelerar(entre(t, 0, 2.9));
     camera.position.set(Math.sin(t * 0.8) * 0.15, 0.35 + Math.sin(t * 1.3) * 0.04, 10 - ida * 6.2);
     camera.lookAt(0, -0.1, -6);
 
@@ -132,12 +132,12 @@ export default function cenaForno(canvas: HTMLCanvasElement, opcoes: { cor: stri
 
     // Pizza: parada no fundo do forno, depois vem girando até cobrir a tela (2,4–4,3 s).
     const voo = entre(t, 2.4, 4.3);
-    const v = entrada(voo);
-    pizza.position.set(0, -0.45 + saida(voo) * 0.75, -5.6 + v * (camera.position.z - 5.6 + 0.7));
-    pizza.rotation.x = 0.15 + saida(voo) * 1.25;
+    const v = acelerar(voo);
+    pizza.position.set(0, -0.45 + desacelerar(voo) * 0.75, -5.6 + v * (camera.position.z - 5.6 + 0.7));
+    pizza.rotation.x = 0.15 + pousar(voo) * 1.25;
     pizza.rotation.z = t * 0.6 + v * 2.5;
     pizza.scale.setScalar(1 + v * 0.6);
   });
 
-  return { parar: base.parar };
+  return { pronto: base.preparar(), iniciar: base.iniciar, parar: base.parar };
 }
