@@ -1,3 +1,5 @@
+import { voarAteCarrinho } from "../efeitos/carrinho";
+import { respingarNoClique } from "../efeitos/tinta";
 import { Palavras, atraso } from "../efeitos/efeitos";
 import {
   Bike,
@@ -93,7 +95,11 @@ function MenuRow({
           ) : (
             <button
               type="button"
-              onClick={() => onAdd(item)}
+              onClick={(e) => {
+                respingarNoClique(e, "var(--primary)", 95);
+                voarAteCarrinho(e.currentTarget.closest("article")?.querySelector("img"));
+                onAdd(item);
+              }}
               aria-label={`Adicionar ${item.name} ao carrinho`}
               className="apertar flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border border-foreground/40 px-3 text-xs font-medium text-foreground transition-colors hover:bg-primary hover:text-white"
             >
@@ -200,8 +206,9 @@ export function HomePage() {
           <ImageWithFallback
             src={dados.restaurante.capa}
             alt=""
-            className="zoom-lento absolute inset-0 h-full w-full object-cover"
+            className="prato absolute inset-0 h-full w-full object-cover"
           />
+          <div className="vapor" aria-hidden="true"><span /><span /><span /></div>
           <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/48 to-black/10" />
           <div className="relative flex min-h-[224px] max-w-xl flex-col justify-end p-5 text-white sm:min-h-[280px] sm:p-8">
             <p className="surgir text-sm font-medium text-white/80">{dados.restaurante.chamada}</p>

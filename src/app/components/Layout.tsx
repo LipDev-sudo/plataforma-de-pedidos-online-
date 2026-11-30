@@ -43,6 +43,7 @@ export function Layout() {
                 key={link.to}
                 to={link.to}
                 end={link.to === "/"}
+                data-carrinho={link.to === "/cart" ? "" : undefined}
                 className={({ isActive }) =>
                   `rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
                     isActive
