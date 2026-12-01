@@ -7,7 +7,7 @@
 (function () {
   var el = document.getElementById('abertura');
   var vista = false;
-  try { vista = !!sessionStorage.getItem('abertura-vista'); sessionStorage.setItem('abertura-vista', '1'); } catch (e) {}
+  try { vista = !!sessionStorage.getItem('abertura-vista'); sessionStorage.setItem('abertura-vista', '1'); } catch { /* sem armazenamento: mostra mesmo assim */ }
   if (vista || navigator.webdriver || location.pathname.indexOf('/admin') === 0) { el.remove(); return; }
   var rede = navigator.connection || {};
   var parada = matchMedia('(prefers-reduced-motion: reduce)').matches || rede.saveData || /2g/.test(rede.effectiveType || '')
