@@ -1,7 +1,7 @@
 import { avisarPronto } from "../efeitos/abertura";
 import "../efeitos/efeitos";
 import { Eye, EyeOff, MapPin } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet } from "react-router";
 import { BottomNav } from "./BottomNav";
 import { BrandMark } from "./BrandMark";
@@ -21,12 +21,14 @@ const desktopLinks = [
 export function Layout() {
   // As marcações começam desligadas: a demonstração abre limpa, como ficaria para o cliente.
   const [marcadores, setMarcadores] = useState(false);
-  const { agora, dados } = useCardapio();
+  const { agora, dados, modo } = useCardapio();
+  // A abertura espera os dados do cardápio e, na página inicial, a foto de capa.
+  const avisou = useRef(false);
   useEffect(() => {
-    avisarPronto(window.location.pathname === "/" ? dados.restaurante.capa : undefined);
-    // Só no primeiro carregamento.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (modo === "carregando" || avisou.current) return;
+    avisou.current = true;
+    avisarPronto(dados.restaurante.nome, window.location.pathname === "/" ? dados.restaurante.capa : undefined);
+  }, [modo, dados]);
   return (
     <MarcadoresContext.Provider value={marcadores}>
     <div className="min-h-screen bg-background text-foreground">
