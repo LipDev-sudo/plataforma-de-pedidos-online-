@@ -1,4 +1,5 @@
 import { voarAteCarrinho } from "../efeitos/carrinho";
+import { Indicador } from "../efeitos/Indicador";
 import { Clock3, Plus, Search } from "lucide-react";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
@@ -57,14 +58,16 @@ export function MenuPage() {
       </div>
 
       <div className="border-y border-border bg-card px-4 sm:px-6">
-        <div className="flex gap-1 overflow-x-auto py-2 scrollbar-hide">
+        <div className="relative isolate flex gap-1 overflow-x-auto py-2 scrollbar-hide">
+          {/* Fundo da categoria escolhida, deslizando entre elas. */}
+          <Indicador alvo='[aria-pressed="true"]' className="-z-10 rounded-lg bg-primary" />
           <button
             type="button"
             onClick={() => setSearchParams({})}
             aria-pressed={activeCategory === "all"}
             className={`min-h-11 whitespace-nowrap rounded-lg px-4 text-sm font-medium transition-colors ${
               activeCategory === "all"
-                ? "bg-primary text-white"
+                ? "text-white"
                 : "text-muted-foreground hover:bg-secondary hover:text-foreground"
             }`}
           >
@@ -78,7 +81,7 @@ export function MenuPage() {
               aria-pressed={activeCategory === category.id}
               className={`min-h-11 whitespace-nowrap rounded-lg px-4 text-sm font-medium transition-colors ${
                 activeCategory === category.id
-                  ? "bg-primary text-white"
+                  ? "text-white"
                   : "text-muted-foreground hover:bg-secondary hover:text-foreground"
               }`}
             >
@@ -95,24 +98,26 @@ export function MenuPage() {
         </p>
 
         {searchedItems.length > 0 ? (
-          <div className="grid gap-4 md:grid-cols-2">
+          <div key={activeCategory} className="lista-troca grid gap-4 md:grid-cols-2">
             {searchedItems.map((item) => (
               <article
                 key={item.id}
-                className="product-row flex overflow-hidden rounded-2xl border border-border bg-card"
+                className="product-row revelar flex overflow-hidden rounded-2xl border border-border bg-card"
               >
                 <Link
                   to={`/item/${item.id}`}
+                  viewTransition
                   className="w-28 shrink-0 overflow-hidden bg-secondary sm:w-36"
                 >
                   <ImageWithFallback
                     src={item.image}
                     alt={item.name}
+                    style={{ viewTransitionName: `prato-${item.id}` }}
                     className="h-full min-h-36 w-full object-cover transition-transform duration-300 hover:scale-[1.03]"
                   />
                 </Link>
                 <div className="flex min-w-0 flex-1 flex-col p-4">
-                  <Link to={`/item/${item.id}`}>
+                  <Link to={`/item/${item.id}`} viewTransition>
                     <h2 className="text-base">{item.name}</h2>
                   </Link>
                   <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">

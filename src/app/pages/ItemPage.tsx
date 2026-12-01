@@ -79,11 +79,12 @@ export function ItemPage() {
             src={item.image}
             alt={item.name}
             data-foto-item=""
+            style={{ viewTransitionName: `prato-${item.id}` }}
             className="aspect-[4/3] h-full max-h-[560px] w-full object-cover"
           />
         </div>
 
-        <section>
+        <section className="item-detalhes">
           <div className="rounded-2xl border border-border bg-card p-5 sm:p-6">
             <p className="text-sm font-medium text-foreground">{dados.restaurante.nome}</p>
             <div className="mt-2 flex items-start justify-between gap-4">
@@ -140,9 +141,7 @@ export function ItemPage() {
                               }`}
                               aria-hidden="true"
                             >
-                              {selected && (
-                                <span className="h-2.5 w-2.5 rounded-full bg-primary" />
-                              )}
+                              <span className={`opcao-ponto h-2.5 w-2.5 rounded-full bg-primary ${selected ? "scale-100" : "scale-0"}`} />
                             </span>
                             {option.label}
                           </span>
@@ -171,7 +170,7 @@ export function ItemPage() {
               >
                 <Minus className="h-4 w-4" aria-hidden="true" />
               </button>
-              <span className="w-6 text-center text-lg font-medium">{quantity}</span>
+              <span key={quantity} className="pulo w-6 text-center text-lg font-medium">{quantity}</span>
               <button
                 type="button"
                 onClick={() => setQuantity((current) => current + 1)}
@@ -196,7 +195,7 @@ export function ItemPage() {
             <ShoppingCart className="h-5 w-5" aria-hidden="true" />
             {item.esgotado ? "Esgotado hoje" : "Adicionar ao carrinho"}
             <span className="border-l border-white/35 pl-3">
-              {formatCurrency(totalPrice)}
+              <span key={totalPrice} className="valor-muda">{formatCurrency(totalPrice)}</span>
             </span>
           </button>
         </div>

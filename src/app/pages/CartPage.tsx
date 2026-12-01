@@ -1,5 +1,7 @@
 import { ArrowRight, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
-import { useNavigate } from "react-router";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router";
+import { recolher } from "../efeitos/recolher";
 import { ImageWithFallback } from "../components/ImageWithFallback";
 import { useCart } from "../context/CartContext";
 import { useCardapio } from "../dados/CardapioContext";
@@ -15,10 +17,21 @@ export function CartPage() {
   const { dados } = useCardapio();
   const total = getTotal();
   const deliveryFee = taxaDeEntrega(dados.entrega, total);
+  // "Limpar" pede confirmação no próprio botão: o primeiro toque arma, o segundo limpa.
+  const [confirmarLimpar, setConfirmarLimpar] = useState(false);
+  useEffect(() => {
+    if (!confirmarLimpar) return;
+    const t = window.setTimeout(() => setConfirmarLimpar(false), 3500);
+    return () => window.clearTimeout(t);
+  }, [confirmarLimpar]);
+  const remover = async (cartId: string, el: Element | null) => {
+    await recolher(el);
+    removeItem(cartId);
+  };
 
   if (items.length === 0) {
     return (
-      <div className="flex min-h-[65vh] flex-col items-center justify-center px-4 text-center">
+      <div className="surgir flex min-h-[65vh] flex-col items-center justify-center px-4 text-center">
         <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-secondary text-foreground">
           <ShoppingBag className="h-9 w-9" strokeWidth={1.6} aria-hidden="true" />
         </div>
@@ -47,20 +60,20 @@ export function CartPage() {
         </div>
         <button
           type="button"
-          onClick={clearCart}
-          className="flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-destructive hover:bg-destructive/5"
+          onClick={() => (confirmarLimpar ? clearCart() : setConfirmarLimpar(true))}
+          className={`flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-destructive transition-colors hover:bg-destructive/5 ${confirmarLimpar ? "bg-destructive/10" : ""}`}
         >
           <Trash2 className="h-4 w-4" aria-hidden="true" />
-          Limpar
+          <span aria-live="polite">{confirmarLimpar ? "Toque de novo para limpar" : "Limpar"}</span>
         </button>
       </div>
 
       <div className="grid gap-6 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <section className="space-y-3">
+        <section className="lista-troca space-y-3">
           {items.map((cartItem) => (
             <article
               key={cartItem.cartId}
-              className="flex gap-4 rounded-2xl border border-border bg-card p-3 sm:p-4"
+              className="flex gap-4 overflow-hidden rounded-2xl border border-border bg-card p-3 sm:p-4"
             >
               <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-secondary sm:h-28 sm:w-32">
                 <ImageWithFallback
@@ -74,7 +87,7 @@ export function CartPage() {
                   <h2 className="line-clamp-1 text-base">{cartItem.item.name}</h2>
                   <button
                     type="button"
-                    onClick={() => removeItem(cartItem.cartId)}
+                    onClick={(e) => remover(cartItem.cartId, e.currentTarget.closest("article"))}
                     aria-label={`Remover ${cartItem.item.name} do carrinho`}
                     className="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/5 hover:text-destructive"
                   >
@@ -87,7 +100,7 @@ export function CartPage() {
                   </p>
                 )}
                 <div className="mt-auto flex items-end justify-between gap-3 pt-2">
-                  <span className="text-sm font-semibold">
+                  <span key={cartItem.totalPrice} className="valor-muda text-sm font-semibold">
                     {formatCurrency(cartItem.totalPrice)}
                   </span>
                   <div className="flex items-center gap-2">
@@ -101,7 +114,7 @@ export function CartPage() {
                     >
                       <Minus className="h-4 w-4" aria-hidden="true" />
                     </button>
-                    <span className="w-5 text-center text-sm font-medium">
+                    <span key={cartItem.quantity} className="pulo w-5 text-center text-sm font-medium">
                       {cartItem.quantity}
                     </span>
                     <button
@@ -119,6 +132,14 @@ export function CartPage() {
               </div>
             </article>
           ))}
+          <Link
+            to="/menu"
+            viewTransition
+            className="flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-dashed border-border text-sm font-medium text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            Adicionar mais itens
+          </Link>
         </section>
 
         <aside className="hidden h-fit rounded-2xl border border-border bg-card p-5 lg:block">
@@ -149,9 +170,10 @@ function Summary({
 }) {
   return (
     <div className={compact ? "mb-3 space-y-1.5" : "my-5 space-y-3"}>
+      <EntregaGratis total={total} />
       <div className="flex justify-between text-sm">
         <span className="text-muted-foreground">Subtotal</span>
-        <span>{formatCurrency(total)}</span>
+        <span key={total} className="valor-muda">{formatCurrency(total)}</span>
       </div>
       <div className="flex justify-between text-sm">
         <Marcado rotulo="Sua taxa de entrega" posicao="direita">
@@ -163,7 +185,32 @@ function Summary({
       </div>
       <div className="flex justify-between border-t border-border pt-2 font-semibold">
         <span>Total</span>
-        <span className="text-foreground">{formatCurrency(total + deliveryFee)}</span>
+        <span key={total + deliveryFee} className="valor-muda text-foreground">{formatCurrency(total + deliveryFee)}</span>
+      </div>
+    </div>
+  );
+}
+
+/** Quanto falta para a entrega grátis, com uma barra que enche conforme o pedido cresce. */
+function EntregaGratis({ total }: { total: number }) {
+  const { dados } = useCardapio();
+  const limite = dados.entrega.gratisAcimaDe;
+  if (!limite || dados.entrega.taxa === 0) return null;
+  const falta = Math.max(0, limite - total);
+  return (
+    <div className="pb-1">
+      <p className="text-xs text-muted-foreground" aria-live="polite">
+        {falta > 0 ? (
+          <>Faltam <b className="font-semibold text-foreground">{formatCurrency(falta)}</b> para a entrega grátis</>
+        ) : (
+          <b className="font-semibold text-success">Entrega grátis garantida</b>
+        )}
+      </p>
+      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-secondary" aria-hidden="true">
+        <div
+          className={`h-full origin-left rounded-full transition-transform duration-500 ease-out ${falta > 0 ? "bg-primary" : "bg-success"}`}
+          style={{ transform: `scaleX(${Math.min(1, total / limite)})` }}
+        />
       </div>
     </div>
   );

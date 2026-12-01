@@ -11,7 +11,7 @@ test.beforeEach(async ({ page }) => {
 
 test("painel na demonstração: esgotado, fechar agora e preço aparecem no site", async ({ page }) => {
   await page.goto("/admin");
-  await expect(page.getByText(/Demonstração: o painel funciona de verdade/)).toBeVisible();
+  await expect(page.getByText(/Demonstração: as alterações valem só neste navegador/)).toBeVisible();
 
   // Hoje: esgotado vale na hora
   await page.getByRole("switch", { name: "Margherita da Vila esgotado" }).click();
@@ -30,9 +30,9 @@ test("painel na demonstração: esgotado, fechar agora e preço aparecem no site
   await page.getByRole("button", { name: "Cardápio" }).click();
   await page.getByRole("button", { name: "Editar Focaccia de Alecrim" }).click();
   await page.getByLabel("Preço (R$)").fill("27,50");
-  await page.getByRole("button", { name: "Concluir" }).click();
-  await page.getByRole("button", { name: "Salvar alterações" }).click();
-  await expect(page.getByText("Alterações salvas")).toBeVisible();
+  await page.getByRole("button", { name: "Salvar item" }).click();
+  await page.getByRole("button", { name: "Publicar" }).click();
+  await expect(page.getByText("Publicado.")).toBeVisible();
   await page.goto("/menu");
   await expect(page.getByText("R$ 27,50").first()).toBeVisible();
 });
