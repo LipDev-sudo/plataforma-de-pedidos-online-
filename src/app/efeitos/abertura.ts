@@ -1,24 +1,15 @@
-// Regras comuns das aberturas: uma vez por sessão, nunca com "reduzir movimento",
-// nunca em navegador automatizado (testes, robôs de busca) e fora do painel /admin.
-// A decisão é tomada uma vez por carregamento (o React em modo estrito chama duas vezes).
-const CHAVE = 'abertura-vista';
-let decisao: boolean | null = null;
-
-export function deveAbrir(): boolean {
-  if (decisao !== null) return decisao;
-  decisao = calcular();
-  return decisao;
+// A abertura mora no index.html (aparece antes do JavaScript) e espera a página avisar que está pronta.
+declare global {
+  interface Window {
+    aberturaPronta?: (nome?: string) => void;
+  }
 }
 
-function calcular(): boolean {
-  if (typeof window === 'undefined') return false;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.webdriver) return false;
-  if (window.location.pathname.startsWith('/admin')) return false;
-  try {
-    if (sessionStorage.getItem(CHAVE)) return false;
-    sessionStorage.setItem(CHAVE, '1');
-  } catch {
-    /* sem armazenamento: mostra mesmo assim */
-  }
-  return true;
+/** Avisa a abertura que a página está pronta, depois que a foto principal chega (se houver). */
+export function avisarPronto(nome: string, foto?: string) {
+  const pronto = () => window.aberturaPronta?.(nome);
+  if (!foto) return pronto();
+  const img = new Image();
+  img.onload = img.onerror = pronto;
+  img.src = foto;
 }

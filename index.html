@@ -21,8 +21,84 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>%SEO_TITULO%</title>
     <style>:root:root { --primary: %COR%; --primary-hover: %COR_ESCURA%; }</style>
+    <style>
+      /* Abertura única: aparece no primeiro quadro e fica enquanto a página carrega. */
+      .abertura { position: fixed; inset: 0; z-index: 200; display: none; place-items: center; background: #090a0c; color: #f2f3f5; cursor: pointer; font-family: Inter, system-ui, sans-serif; }
+      .abertura.ativa { display: grid; }
+      .ab-centro { display: grid; justify-items: center; text-align: center; padding: 24px; }
+      .ab-chamada { margin: 10px 0 0; font-size: 14px; color: rgb(255 255 255 / .6); opacity: 0; animation: ab-subir .7s cubic-bezier(.22, 1, .36, 1) 1.05s forwards; }
+      .ab-nome { margin: 4px 0 0; font-size: clamp(32px, 6vw, 52px); font-weight: 500; letter-spacing: -.02em; line-height: 1.1; }
+      .ab-nome > span { display: inline-block; opacity: 0; transform: translateY(.5em); filter: blur(6px); animation: ab-letra .6s cubic-bezier(.22, 1, .36, 1) forwards; }
+      .ab-logo { margin-top: 12px; max-height: 44px; max-width: 160px; object-fit: contain; opacity: 0; animation: ab-subir .7s cubic-bezier(.22, 1, .36, 1) .95s forwards; }
+      .ab-prato { width: min(240px, 56vw); height: min(240px, 56vw); overflow: visible; }
+      .ab-prato .borda { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 420; stroke-dashoffset: 420; transform: rotate(-90deg); transform-origin: 100px 125px; animation: ab-tracar 1s cubic-bezier(.65, 0, .35, 1) forwards; }
+      .ab-prato .b2 { stroke-opacity: .45; animation-delay: .2s; }
+      /* Enquanto a página carrega, a pizza gira devagar no prato e o vapor não para de subir. */
+      .ab-prato .pizza { transform-origin: 100px 125px; animation: ab-girar 14s linear .5s infinite; }
+      .ab-prato .massa { fill: #d9a35b; transform: scale(0); transform-origin: 100px 125px; animation: ab-crescer .6s cubic-bezier(.3, 1.5, .5, 1) .45s forwards; }
+      .ab-prato .molho { fill: #b8321f; transform: scale(0); transform-origin: 100px 125px; animation: ab-crescer .5s cubic-bezier(.3, 1.6, .5, 1) .65s forwards; }
+      .ab-prato .queijo { fill: #f6ead0; transform: scale(0); transform-box: fill-box; transform-origin: center; animation: ab-crescer .45s cubic-bezier(.3, 1.8, .5, 1) forwards; }
+      .ab-prato .manjericao { fill: #3f8f4f; opacity: 0; animation: ab-aparecer .4s ease-out forwards; }
+      .ab-prato .corte { stroke: #090a0c; stroke-width: 1.6; stroke-dasharray: 100; stroke-dashoffset: 100; animation: ab-tracar .4s ease-out forwards; }
+      .ab-prato .fumaca { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-opacity: .7; stroke-dasharray: 90; stroke-dashoffset: 90; opacity: 0; animation: ab-fumaca 1.8s ease-out 1.1s infinite; }
+      .ab-prato .f2 { animation-delay: 1.4s; }
+      .ab-prato .f3 { animation-delay: 1.7s; }
+      @keyframes ab-tracar { to { stroke-dashoffset: 0; } }
+      @keyframes ab-crescer { to { transform: scale(1); } }
+      @keyframes ab-aparecer { to { opacity: 1; } }
+      @keyframes ab-girar { to { transform: rotate(360deg); } }
+      @keyframes ab-fumaca { 0% { stroke-dashoffset: 90; opacity: 0; } 30% { opacity: 1; } 100% { stroke-dashoffset: -90; opacity: 0; } }
+      @keyframes ab-letra { to { opacity: 1; transform: none; filter: none; } }
+      @keyframes ab-subir { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+      /* Pronta: a tela se fecha num círculo e o prato cresce, mostrando o cardápio por baixo. */
+      .abertura.saindo { animation: ab-fechar .8s cubic-bezier(.7, 0, .3, 1) forwards; pointer-events: none; }
+      .abertura.saindo .ab-centro { animation: ab-sair .8s cubic-bezier(.7, 0, .3, 1) forwards; }
+      @keyframes ab-fechar { from { clip-path: circle(150% at 50% 50%); } to { clip-path: circle(0% at 50% 50%); } }
+      @keyframes ab-sair { to { transform: scale(1.6); opacity: 0; } }
+      /* Aparelho fraco ou "reduzir movimento": a imagem final, parada, e uma saída curta. */
+      .abertura.parada * { animation: none !important; opacity: 1; filter: none; stroke-dashoffset: 0; }
+      .abertura.parada .massa, .abertura.parada .molho, .abertura.parada .queijo { transform: scale(1); }
+      .abertura.parada .fumaca { opacity: 0; }
+      .abertura.parada.saindo { animation: ab-sumir .3s ease-out forwards; }
+      @keyframes ab-sumir { to { opacity: 0; } }
+      /* A página espera a abertura: as entradas dela começam quando a tela se abre. */
+      html.abrindo .surgir, html.abrindo [data-capa] .prato, html.abrindo [data-capa] .aro { animation-play-state: paused; }
+    </style>
   </head>
   <body>
+    <div id="abertura" class="abertura" aria-hidden="true">
+      <div class="ab-centro">
+        <svg viewBox="0 0 200 200" class="ab-prato">
+          <path class="fumaca f1" d="M80 52 C 70 38, 90 30, 80 16 S 88 -4, 82 -14" />
+          <path class="fumaca f2" d="M100 48 C 90 34, 110 26, 100 12 S 108 -8, 102 -18" />
+          <path class="fumaca f3" d="M120 52 C 110 38, 130 30, 120 16 S 128 -4, 122 -14" />
+          <circle class="borda b1" cx="100" cy="125" r="66" />
+          <circle class="borda b2" cx="100" cy="125" r="56" />
+          <g class="pizza">
+            <circle class="massa" cx="100" cy="125" r="47" />
+            <circle class="molho" cx="100" cy="125" r="40" />
+            <circle class="queijo" style="animation-delay:.85s" cx="86" cy="112" r="7" />
+            <circle class="queijo" style="animation-delay:.9s" cx="112" cy="108" r="6" />
+            <circle class="queijo" style="animation-delay:.95s" cx="118" cy="132" r="7.5" />
+            <circle class="queijo" style="animation-delay:1s" cx="96" cy="140" r="6.5" />
+            <circle class="queijo" style="animation-delay:1.05s" cx="80" cy="130" r="5.5" />
+            <circle class="queijo" style="animation-delay:1.1s" cx="104" cy="124" r="5" />
+            <circle class="queijo" style="animation-delay:1.15s" cx="124" cy="117" r="4.5" />
+            <ellipse class="manjericao" style="animation-delay:1.15s" cx="94" cy="118" rx="5.5" ry="3" transform="rotate(30 94 118)" />
+            <ellipse class="manjericao" style="animation-delay:1.22s" cx="110" cy="138" rx="5.5" ry="3" transform="rotate(-40 110 138)" />
+            <ellipse class="manjericao" style="animation-delay:1.29s" cx="122" cy="124" rx="5.5" ry="3" transform="rotate(70 122 124)" />
+            <ellipse class="manjericao" style="animation-delay:1.36s" cx="84" cy="140" rx="5.5" ry="3" transform="rotate(10 84 140)" />
+            <line class="corte" style="animation-delay:1.3s" x1="100" y1="78" x2="100" y2="172" transform="rotate(0 100 125)" />
+            <line class="corte" style="animation-delay:1.4s" x1="100" y1="78" x2="100" y2="172" transform="rotate(60 100 125)" />
+            <line class="corte" style="animation-delay:1.5s" x1="100" y1="78" x2="100" y2="172" transform="rotate(120 100 125)" />
+          </g>
+        </svg>
+%ABERTURA_LOGO%
+        <p class="ab-chamada">%CHAMADA%</p>
+        <p class="ab-nome">%MARCA%</p>
+      </div>
+    </div>
+    <script src="/abertura.js"></script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
