@@ -23,7 +23,8 @@
     <style>:root:root { --primary: %COR%; --primary-hover: %COR_ESCURA%; }</style>
     <style>
       /* Abertura única: aparece no primeiro quadro e fica enquanto a página carrega. */
-      .abertura { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: #090a0c; color: #f2f3f5; cursor: pointer; font-family: Inter, system-ui, sans-serif; }
+      .abertura { position: fixed; inset: 0; z-index: 200; display: none; place-items: center; background: #090a0c; color: #f2f3f5; cursor: pointer; font-family: Inter, system-ui, sans-serif; }
+      .abertura.ativa { display: grid; }
       .ab-centro { display: grid; justify-items: center; text-align: center; padding: 24px; }
       .ab-chamada { margin: 10px 0 0; font-size: 14px; color: rgb(255 255 255 / .6); opacity: 0; animation: ab-subir .7s cubic-bezier(.22, 1, .36, 1) 1.05s forwards; }
       .ab-nome { margin: 4px 0 0; font-size: clamp(32px, 6vw, 52px); font-weight: 500; letter-spacing: -.02em; line-height: 1.1; }
@@ -97,43 +98,7 @@
         <p class="ab-nome">%MARCA%</p>
       </div>
     </div>
-    <script>
-      // Uma vez por sessão; nunca no painel /admin nem em navegador automatizado (testes, robôs).
-      // A página avisa quando está pronta (window.aberturaPronta); a abertura fica no mínimo o
-      // tempo de montar a pizza e no máximo 4,5 s.
-      (function () {
-        var el = document.getElementById('abertura');
-        var vista = false;
-        try { vista = !!sessionStorage.getItem('abertura-vista'); sessionStorage.setItem('abertura-vista', '1'); } catch (e) {}
-        if (vista || navigator.webdriver || location.pathname.indexOf('/admin') === 0) { el.remove(); return; }
-        var rede = navigator.connection || {};
-        var parada = matchMedia('(prefers-reduced-motion: reduce)').matches || rede.saveData || /2g/.test(rede.effectiveType || '')
-          || (navigator.hardwareConcurrency || 8) <= 2 || (navigator.deviceMemory || 8) <= 2;
-        var html = document.documentElement;
-        html.classList.add('abrindo');
-        window.aberturaAtiva = true;
-        if (parada) el.classList.add('parada');
-        var nome = el.querySelector('.ab-nome');
-        var nomeOriginal = nome.textContent;
-        if (!parada) nome.innerHTML = nome.textContent.split('').map(function (l, i) {
-          return '<span style="animation-delay:' + (0.95 + i * 0.03).toFixed(2) + 's">' + (l === ' ' ? '&nbsp;' : l.replace(/&/g, '&amp;').replace(/</g, '&lt;')) + '</span>';
-        }).join('');
-        var minimo = parada ? 400 : 1700, inicio = performance.now(), saiu = false;
-        function sair() {
-          if (saiu) return;
-          saiu = true;
-          el.classList.add('saindo');
-          html.classList.remove('abrindo');
-          window.aberturaAtiva = false;
-          setTimeout(function () { el.remove(); }, parada ? 300 : 800);
-        }
-        // Se a loja trocou o nome pelo painel, a abertura mostra o nome salvo.
-        window.aberturaPronta = function (n) { if (n && n !== nomeOriginal) nome.textContent = n; setTimeout(sair, Math.max(0, minimo - (performance.now() - inicio))); };
-        setTimeout(sair, 4500);
-        el.addEventListener('click', sair);
-        addEventListener('keydown', sair, { once: true });
-      })();
-    </script>
+    <script src="/abertura.js"></script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
