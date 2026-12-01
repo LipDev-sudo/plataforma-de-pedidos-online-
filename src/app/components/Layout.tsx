@@ -7,6 +7,7 @@ import { BottomNav } from "./BottomNav";
 import { BrandMark } from "./BrandMark";
 import { MarcadoresContext } from "../context/marcadores";
 import { Marcado } from "./Marcado";
+import { Indicador } from "../efeitos/Indicador";
 import { SeloAchse } from "./SeloAchse";
 import { restaurante } from "../../restaurante";
 import { useCardapio } from "../dados/CardapioContext";
@@ -32,9 +33,9 @@ export function Layout() {
   return (
     <MarcadoresContext.Provider value={marcadores}>
     <div className="min-h-screen bg-background text-foreground">
-      <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-md">
+      <header className="cabecalho cabecalho-rola sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-md">
         <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between px-4 sm:px-6">
-          <NavLink to="/" className="inline-flex min-h-11 min-w-0 items-center rounded-lg">
+          <NavLink to="/" viewTransition className="inline-flex min-h-11 min-w-0 items-center rounded-lg">
             <Marcado rotulo="Sua logo e seu nome aqui" posicao="abaixo">
               <span className="hidden sm:block">
                 <BrandMark />
@@ -45,18 +46,21 @@ export function Layout() {
             </Marcado>
           </NavLink>
 
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Navegação principal">
+          <nav className="relative isolate hidden items-center gap-1 lg:flex" aria-label="Navegação principal">
+            {/* Fundo do link ativo, deslizando entre os links. */}
+            <Indicador alvo='[aria-current="page"]' className="-z-10 rounded-lg bg-secondary" />
             {desktopLinks.map((link) => (
               <NavLink
                 key={link.to}
                 to={link.to}
                 end={link.to === "/"}
+                viewTransition
                 data-carrinho={link.to === "/cart" ? "" : undefined}
                 className={({ isActive }) =>
                   `rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
                     isActive
-                      ? "bg-secondary text-foreground"
-                      : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                      ? "text-foreground"
+                      : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
                   }`
                 }
               >
@@ -106,6 +110,14 @@ export function Layout() {
                 Ver o painel do restaurante
               </Link>
             )}
+            {restaurante.demonstracao && (
+              // No celular o botão de marcações fica aqui, para não cobrir fotos e botões.
+              <button type="button" onClick={() => setMarcadores((v) => !v)} aria-pressed={marcadores}
+                className="inline-flex min-h-11 items-center gap-1.5 font-medium transition-colors hover:text-foreground lg:hidden">
+                {marcadores ? <EyeOff className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> : <Eye className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />}
+                {marcadores ? "Ocultar marcações" : "Ver onde entra sua marca"}
+              </button>
+            )}
             {restaurante.selo && <SeloAchse />}
           </div>
         </div>
@@ -119,10 +131,10 @@ export function Layout() {
           onClick={() => setMarcadores((v) => !v)}
           aria-pressed={marcadores}
           aria-label={marcadores ? "Ocultar marcações" : "Ver onde entra sua marca"}
-          className="fixed bottom-20 left-4 z-40 inline-flex size-11 items-center justify-center gap-2 rounded-full border border-border bg-secondary/85 text-[13px] font-medium text-muted-foreground backdrop-blur-md transition-colors hover:bg-[#262a31] hover:text-foreground lg:bottom-24 lg:left-auto lg:right-6 lg:w-auto lg:px-4"
+          className="fixed bottom-24 right-6 z-40 hidden min-h-11 items-center justify-center gap-2 rounded-full border border-border bg-secondary/85 px-4 text-[13px] font-medium text-muted-foreground backdrop-blur-md transition-colors hover:bg-[#262a31] hover:text-foreground lg:inline-flex"
         >
           {marcadores ? <EyeOff className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> : <Eye className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />}
-          <span className="hidden lg:inline">{marcadores ? "Ocultar marcações" : "Ver onde entra sua marca"}</span>
+          {marcadores ? "Ocultar marcações" : "Ver onde entra sua marca"}
         </button>
       )}
     </div>

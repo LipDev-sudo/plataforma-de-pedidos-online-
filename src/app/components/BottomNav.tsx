@@ -1,6 +1,7 @@
 import { BookOpen, ClipboardList, Home, ShoppingCart } from "lucide-react";
 import { NavLink } from "react-router";
 import { useCart } from "../context/CartContext";
+import { Indicador } from "../efeitos/Indicador";
 
 const navItems = [
   { to: "/", icon: Home, label: "Início" },
@@ -15,17 +16,20 @@ export function BottomNav() {
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] lg:hidden"
+      className="barra-inferior fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
       aria-label="Navegação principal"
     >
-      <div className="mx-auto grid h-16 max-w-md grid-cols-4">
+      <div className="relative mx-auto grid h-16 max-w-md grid-cols-4">
+        {/* Traço na cor da marca em cima do item ativo, deslizando entre eles. */}
+        <Indicador alvo='[aria-current="page"]' className="after:absolute after:left-1/2 after:top-0 after:h-[3px] after:w-8 after:-translate-x-1/2 after:rounded-b-full after:bg-primary" />
         {navItems.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
             end={item.to === "/"}
+            viewTransition
             className={({ isActive }) =>
-              `relative flex min-h-11 flex-col items-center justify-center gap-1 text-xs font-semibold transition-colors ${
+              `nav-item relative flex min-h-11 flex-col items-center justify-center gap-1 text-xs font-semibold transition-colors ${
                 isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"
               }`
             }

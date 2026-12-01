@@ -21,3 +21,71 @@
   [data-capa="pronta"] .aro { animation: ef-aro 1.4s cubic-bezier(.65, 0, .25, 1); }
   @keyframes ef-aro { 0% { width: 0; height: 0; margin: 0; opacity: 1; } 100% { width: 2600px; height: 2600px; margin: -1300px 0 0 -1300px; opacity: 0; } }
 }
+
+/* Cabeçalho e menu de baixo ficam parados na troca de página. */
+.cabecalho { view-transition-name: cabecalho; }
+.barra-inferior { view-transition-name: barra-inferior; }
+
+/* Indicador do item ativo (menus e abas): desliza de um para o outro. */
+.indicador { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; }
+.indicador.indicador-pronto { transition: transform .38s var(--ef-ease), width .38s var(--ef-ease), height .38s var(--ef-ease), opacity .2s; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Troca de página: a anterior some rápido e a nova sobe de leve. Cabeçalho e menu de baixo ficam parados. */
+  ::view-transition-old(root) { animation: ef-pagina-sai .16s ease-in both; }
+  ::view-transition-new(root) { animation: ef-pagina-entra .34s var(--ef-ease) both; }
+  @keyframes ef-pagina-sai { to { opacity: 0; } }
+  @keyframes ef-pagina-entra { from { opacity: 0; transform: translateY(10px); } }
+  /* A foto do prato viaja do card até a página do item (e volta). */
+  ::view-transition-group(*) { animation-duration: .42s; animation-timing-function: var(--ef-ease); }
+
+  /* Cabeçalho: ganha sombra quando a página rola. */
+  @supports (animation-timeline: scroll()) {
+    .cabecalho-rola { animation: ef-cabecalho linear both; animation-timeline: scroll(); animation-range: 0 80px; }
+    @keyframes ef-cabecalho { to { box-shadow: 0 10px 30px -12px rgb(0 0 0 / .7); } }
+  }
+
+  /* Pratos: sobem de leve ao entrar na tela durante a rolagem. */
+  @supports (animation-timeline: view()) {
+    .revelar { animation: ef-revelar linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+    @keyframes ef-revelar { from { opacity: 0; transform: translateY(24px); } }
+  }
+
+  /* Troca de categoria: a lista nova entra em sequência curta. */
+  .lista-troca > * { animation: ef-surgir .45s var(--ef-ease) backwards; }
+  .lista-troca > :nth-child(2) { animation-delay: 40ms; }
+  .lista-troca > :nth-child(3) { animation-delay: 80ms; }
+  .lista-troca > :nth-child(4) { animation-delay: 120ms; }
+  .lista-troca > :nth-child(n+5) { animation-delay: 160ms; }
+
+  /* Menu de baixo: o ícone tocado dá um pulinho. */
+  .nav-item:active svg { transform: scale(.86); }
+  .nav-item svg { transition: transform .2s var(--ef-ease); }
+  .nav-item[aria-current="page"] svg { animation: ef-pulo .45s var(--ef-ease); }
+
+  /* Valor que mudou (preço, total): sobe de leve para chamar o olho. */
+  .valor-muda { display: inline-block; animation: ef-valor .35s var(--ef-ease); }
+  @keyframes ef-valor { from { opacity: .3; transform: translateY(6px); } }
+
+  /* Página do item: a foto aproxima e os detalhes sobem. */
+  .item-foto { animation: ef-foto .9s var(--ef-ease) backwards; }
+  @keyframes ef-foto { from { transform: scale(1.06); } }
+  .item-detalhes > * { animation: ef-surgir .55s var(--ef-ease) backwards; }
+  .item-detalhes > :nth-child(2) { animation-delay: 70ms; }
+  .item-detalhes > :nth-child(3) { animation-delay: 140ms; }
+  .item-detalhes > :nth-child(n+4) { animation-delay: 200ms; }
+
+  /* Opção escolhida: o ponto do círculo cresce. */
+  .opcao-ponto { transition: transform .25s cubic-bezier(.3, 1.6, .5, 1); }
+
+  /* Painel: o conteúdo da aba nova entra de leve; a folha de edição sobe de baixo. */
+  .aba-entra { animation: ef-surgir .35s var(--ef-ease); }
+  .folha[open] { animation: ef-folha .38s var(--ef-ease); }
+  .folha[open]::backdrop { animation: ef-fundo .3s ease-out; }
+  @keyframes ef-folha { from { transform: translateY(40px); opacity: 0; } }
+  @keyframes ef-fundo { from { opacity: 0; } }
+  .aviso-sobe { animation: ef-sobe .35s var(--ef-ease); }
+  @keyframes ef-sobe { from { transform: translateY(100%); } }
+  .aviso-flutua { animation: ef-aviso .4s var(--ef-ease); }
+  @keyframes ef-aviso { from { opacity: 0; transform: translateY(16px); } }
+}

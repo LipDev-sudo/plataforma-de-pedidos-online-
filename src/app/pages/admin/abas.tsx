@@ -1,5 +1,5 @@
-import { ArrowDown, ArrowUp, Copy, ImagePlus, Pencil, Plus, Trash2, X } from "lucide-react";
-import { useRef, useState, type ReactNode } from "react";
+import { ArrowDown, ArrowUp, ChevronRight, Copy, ImagePlus, Plus, Trash2, X } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { restaurante as config } from "../../../restaurante";
 import { DIAS_SEMANA, FORMAS_PAGAMENTO, novoId, type Situacao } from "../../dados/regras";
 import type { DadosCardapio, ItemCardapio } from "../../dados/tipos";
@@ -150,12 +150,42 @@ const itemNovo = (d: DadosCardapio, categoria: string): ItemCardapio => ({
   prepTime: "",
 });
 
-function EditorItem({ item, dados, aoSalvar, aoFechar, aoExcluir, imagem }: {
+/**
+ * Folha de edição: sobe de baixo no celular e abre no centro no computador, por cima da lista.
+ * Esc, o X ou tocar fora fecham sem salvar.
+ */
+function Folha({ titulo, aoFechar, children, rodape }: { titulo: string; aoFechar: () => void; children: ReactNode; rodape: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (d && !d.open) d.showModal();
+    return () => d?.close();
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      aria-label={titulo}
+      onCancel={(e) => { e.preventDefault(); aoFechar(); }}
+      onClick={(e) => e.target === ref.current && aoFechar()}
+      className="folha fixed inset-x-0 bottom-0 top-auto m-0 flex max-h-[92dvh] w-full max-w-none flex-col overflow-hidden rounded-t-2xl border border-border bg-card p-0 text-foreground backdrop:bg-black/60 sm:inset-0 sm:m-auto sm:max-h-[88vh] sm:max-w-2xl sm:rounded-2xl"
+    >
+      <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3">
+        <h3 className="truncate text-base">{titulo}</h3>
+        <button type="button" onClick={aoFechar} className={botao} aria-label="Fechar sem salvar"><X className="h-4 w-4" aria-hidden="true" /></button>
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">{rodape}</div>
+    </dialog>
+  );
+}
+
+function EditorItem({ item, dados, aoSalvar, aoFechar, aoExcluir, aoDuplicar, imagem }: {
   item: ItemCardapio;
   dados: DadosCardapio;
   aoSalvar: (i: ItemCardapio) => void;
   aoFechar: () => void;
   aoExcluir: () => void;
+  aoDuplicar?: () => void;
   imagem: (f: File) => Promise<string>;
 }) {
   const [i, setI] = useState(item);
@@ -171,12 +201,26 @@ function EditorItem({ item, dados, aoSalvar, aoFechar, aoExcluir, imagem }: {
   };
 
   return (
-    <div className="rounded-2xl border border-foreground/30 bg-card p-5">
-      <div className="flex items-center justify-between">
-        <h3 className="text-base">{item.name ? `Editar ${item.name}` : "Novo item"}</h3>
-        <button type="button" onClick={aoFechar} className={botao} aria-label="Fechar sem salvar o item"><X className="h-4 w-4" aria-hidden="true" /></button>
-      </div>
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+    <Folha
+      titulo={item.name ? `Editar ${item.name}` : "Novo item"}
+      aoFechar={aoFechar}
+      rodape={
+        <>
+          <div className="flex gap-2">
+            {item.name && (
+              <button type="button" className={`${botao} text-[#f08a8d]`} onClick={() => window.confirm(`Excluir “${item.name}” do cardápio?`) && aoExcluir()}>
+                <Trash2 className="h-4 w-4" aria-hidden="true" />Excluir
+              </button>
+            )}
+            {aoDuplicar && (
+              <button type="button" className={botao} onClick={aoDuplicar}><Copy className="h-4 w-4" aria-hidden="true" />Duplicar</button>
+            )}
+          </div>
+          <button type="button" onClick={concluir} className="min-h-11 rounded-xl bg-primary px-5 text-sm font-medium text-white hover:bg-[var(--primary-hover)]">Salvar item</button>
+        </>
+      }
+    >
+      <div className="grid gap-4 sm:grid-cols-2">
         <label className="text-sm font-medium">Nome<input className={campo} value={i.name} onChange={(e) => setI({ ...i, name: e.target.value })} maxLength={80} /></label>
         <label className="text-sm font-medium">Preço (R$)<input className={campo} inputMode="decimal" placeholder="0,00" value={preco} onChange={(e) => setPreco(e.target.value)} /></label>
         <label className="text-sm font-medium sm:col-span-2">Descrição<textarea className={`${campo} min-h-20 py-2`} value={i.description} onChange={(e) => setI({ ...i, description: e.target.value })} maxLength={300} /></label>
@@ -223,11 +267,7 @@ function EditorItem({ item, dados, aoSalvar, aoFechar, aoExcluir, imagem }: {
       </div>
 
       {erro && <p role="alert" className="mt-4 text-sm text-[#f08a8d]">{erro}</p>}
-      <div className="mt-5 flex flex-wrap justify-between gap-2">
-        <button type="button" className={`${botao} text-[#f08a8d]`} onClick={aoExcluir}><Trash2 className="h-4 w-4" aria-hidden="true" />Excluir item</button>
-        <button type="button" onClick={concluir} className="min-h-11 rounded-xl bg-primary px-5 text-sm font-medium text-white hover:bg-[var(--primary-hover)]">Concluir</button>
-      </div>
-    </div>
+    </Folha>
   );
 }
 
@@ -247,6 +287,11 @@ export function AbaCardapio({ rascunho, mudar, imagem }: { rascunho: DadosCardap
     mudar((d) => ({ ...d, itens: d.itens.filter((i) => i.id !== id) }));
     setEditando(null);
   };
+  const duplicarItem = (i: ItemCardapio) => {
+    const copia = { ...i, id: novoId(i.name, rascunho.itens.map((x) => x.id)), name: `${i.name} (cópia)` };
+    mudar((d) => ({ ...d, itens: [...d.itens, copia] }));
+    setEditando(copia);
+  };
   const moverCategoria = (n: number, passo: -1 | 1) =>
     mudar((d) => {
       const c = [...d.categorias];
@@ -264,15 +309,17 @@ export function AbaCardapio({ rascunho, mudar, imagem }: { rascunho: DadosCardap
     <div className="grid gap-4">
       {editando && (
         <EditorItem key={editando.id} item={editando} dados={rascunho} imagem={imagem}
-          aoSalvar={salvarItem} aoFechar={() => setEditando(null)} aoExcluir={() => excluirItem(editando.id)} />
+          aoSalvar={salvarItem} aoFechar={() => setEditando(null)} aoExcluir={() => excluirItem(editando.id)}
+          aoDuplicar={rascunho.itens.some((x) => x.id === editando.id) ? () => duplicarItem(editando) : undefined} />
       )}
+      <p className="text-sm text-muted-foreground">Toque num item para mudar nome, preço, foto ou opções. As mudanças entram no site quando você toca em Publicar.</p>
 
       {rascunho.categorias.map((cat, n) => {
         const itens = rascunho.itens.filter((i) => i.category === cat.id);
         return (
           <section key={cat.id} className="rounded-2xl border border-border bg-card p-5">
-            <div className="flex flex-wrap items-center gap-2">
-              <input className={`${campo} mt-0 max-w-xs font-medium`} value={cat.nome} aria-label="Nome da categoria"
+            <div className="flex items-center gap-2">
+              <input className={`${campo} mt-0 min-w-0 flex-1 font-medium sm:max-w-xs`} value={cat.nome} aria-label="Nome da categoria"
                 onChange={(e) => mudar((d) => ({ ...d, categorias: d.categorias.map((c) => (c.id === cat.id ? { ...c, nome: e.target.value } : c)) }))} />
               <button type="button" className={botao} disabled={n === 0} onClick={() => moverCategoria(n, -1)} aria-label={`Subir ${cat.nome}`}><ArrowUp className="h-4 w-4" aria-hidden="true" /></button>
               <button type="button" className={botao} disabled={n === rascunho.categorias.length - 1} onClick={() => moverCategoria(n, 1)} aria-label={`Descer ${cat.nome}`}><ArrowDown className="h-4 w-4" aria-hidden="true" /></button>
@@ -284,16 +331,20 @@ export function AbaCardapio({ rascunho, mudar, imagem }: { rascunho: DadosCardap
             </div>
             <ul className="mt-3 divide-y divide-border">
               {itens.map((i) => (
-                <li key={i.id} className="flex items-center gap-3 py-3">
-                  {i.image ? <img src={i.image} alt="" className="h-12 w-16 rounded-lg object-cover" /> : <span className="h-12 w-16 rounded-lg bg-secondary" />}
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{i.name}{i.featured && <span className="ml-2 text-xs text-muted-foreground">destaque</span>}</p>
-                    <p className="text-xs text-muted-foreground">{reais(i.price)}{i.esgotado ? " · esgotado hoje" : ""}</p>
-                  </div>
-                  <button type="button" className={botao} onClick={() => setEditando(i)} aria-label={`Editar ${i.name}`}><Pencil className="h-4 w-4" aria-hidden="true" /></button>
-                  <button type="button" className={botao} aria-label={`Duplicar ${i.name}`}
-                    onClick={() => mudar((d) => ({ ...d, itens: [...d.itens, { ...i, id: novoId(i.name, d.itens.map((x) => x.id)), name: `${i.name} (cópia)` }] }))}>
-                    <Copy className="h-4 w-4" aria-hidden="true" />
+                <li key={i.id}>
+                  {/* A linha inteira abre a edição: alvo grande, fácil no celular. */}
+                  <button type="button" onClick={() => setEditando(i)} aria-label={`Editar ${i.name}`}
+                    className="-mx-2 flex w-[calc(100%+1rem)] items-center gap-3 rounded-xl px-2 py-3 text-left transition-colors hover:bg-secondary">
+                    {i.image ? <img src={i.image} alt="" className="h-12 w-16 shrink-0 rounded-lg object-cover" /> : <span className="h-12 w-16 shrink-0 rounded-lg bg-secondary" />}
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium">{i.name}</span>
+                      <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                        {reais(i.price)}
+                        {i.featured && <span className="rounded-full border border-border px-2 py-px">Destaque</span>}
+                        {i.esgotado && <span className="rounded-full bg-[#e0a458]/15 px-2 py-px text-[#e0a458]">Esgotado hoje</span>}
+                      </span>
+                    </span>
+                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                   </button>
                 </li>
               ))}
@@ -306,7 +357,7 @@ export function AbaCardapio({ rascunho, mudar, imagem }: { rascunho: DadosCardap
       })}
 
       <section className="flex flex-wrap items-end gap-2 rounded-2xl border border-dashed border-border p-5">
-        <label className="text-sm font-medium">Nova categoria<input className={`${campo} max-w-xs`} placeholder="Ex.: Lanches" value={novaCategoria} onChange={(e) => setNovaCategoria(e.target.value)} /></label>
+        <label className="min-w-0 flex-1 text-sm font-medium sm:max-w-xs">Nova categoria<input className={campo} placeholder="Ex.: Lanches" value={novaCategoria} onChange={(e) => setNovaCategoria(e.target.value)} /></label>
         <button type="button" className={botao} onClick={adicionarCategoria}><Plus className="h-4 w-4" aria-hidden="true" />Adicionar categoria</button>
       </section>
     </div>
