@@ -96,7 +96,7 @@ export function AbaHoje({ dados, agora, aplicarAgora }: { dados: DadosCardapio; 
     aplicarAgora((d) => ({ ...d, itens: d.itens.map((i) => (i.id === id ? { ...i, esgotado } : i)) }));
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       <Cartao
         titulo={agora.aberto ? "Recebendo pedidos" : "Fechado agora"}
         descricao={agora.aberto ? "O cardápio aceita pedidos neste momento." : `${agora.mensagem}. Os clientes veem o cardápio, mas não conseguem finalizar o pedido.`}
@@ -306,7 +306,7 @@ export function AbaCardapio({ rascunho, mudar, imagem }: { rascunho: DadosCardap
   };
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       {editando && (
         <EditorItem key={editando.id} item={editando} dados={rascunho} imagem={imagem}
           aoSalvar={salvarItem} aoFechar={() => setEditando(null)} aoExcluir={() => excluirItem(editando.id)}
@@ -413,7 +413,7 @@ export function AbaEntrega({ rascunho, mudar }: { rascunho: DadosCardapio; mudar
   const mudarEntrega = (campos: Partial<DadosCardapio["entrega"]>) => mudar((d) => ({ ...d, entrega: { ...d.entrega, ...campos } }));
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       <Cartao titulo="Entrega">
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="text-sm font-medium">Taxa de entrega (R$)
@@ -457,7 +457,7 @@ export function AbaRestaurante({ rascunho, mudar, imagem }: { rascunho: DadosCar
   const mudarR = (campos: Partial<DadosCardapio["restaurante"]>) => mudar((d) => ({ ...d, restaurante: { ...d.restaurante, ...campos } }));
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       <Cartao titulo="Dados do restaurante">
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="text-sm font-medium">Nome<input className={campo} value={r.nome} maxLength={80} onChange={(e) => mudarR({ nome: e.target.value })} /></label>
