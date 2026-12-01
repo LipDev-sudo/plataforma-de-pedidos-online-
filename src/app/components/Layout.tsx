@@ -1,11 +1,7 @@
-import { Abertura } from "../efeitos/Abertura";
-import { Abertura3D } from "../efeitos/Abertura3D";
-
-// A cena 3D (e o Three.js) só é baixada quando a abertura vai aparecer.
-const carregarForno = () => import("../efeitos/cenaForno");
+import { avisarPronto } from "../efeitos/abertura";
 import "../efeitos/efeitos";
 import { Eye, EyeOff, MapPin } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet } from "react-router";
 import { BottomNav } from "./BottomNav";
 import { BrandMark } from "./BrandMark";
@@ -23,8 +19,14 @@ const desktopLinks = [
 ];
 
 export function Layout() {
-  const [marcadores, setMarcadores] = useState(restaurante.demonstracao);
+  // As marcações começam desligadas: a demonstração abre limpa, como ficaria para o cliente.
+  const [marcadores, setMarcadores] = useState(false);
   const { agora, dados } = useCardapio();
+  useEffect(() => {
+    avisarPronto(window.location.pathname === "/" ? dados.restaurante.capa : undefined);
+    // Só no primeiro carregamento.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <MarcadoresContext.Provider value={marcadores}>
     <div className="min-h-screen bg-background text-foreground">
@@ -79,14 +81,6 @@ export function Layout() {
       )}
 
       <main className="mx-auto min-h-[calc(100vh-72px)] max-w-6xl bg-background">
-        <Abertura3D
-          carregar={carregarForno}
-          opcoes={{ cor: dados.restaurante.cor }}
-          titulo={dados.restaurante.nome}
-          subtitulo={dados.restaurante.chamada}
-          logo={dados.restaurante.logo}
-          reserva={<Abertura nome={dados.restaurante.nome} chamada={dados.restaurante.chamada} logo={dados.restaurante.logo} />}
-        />
         <Outlet />
       </main>
 

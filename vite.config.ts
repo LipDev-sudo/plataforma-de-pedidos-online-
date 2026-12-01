@@ -6,12 +6,14 @@ import { restaurante } from './src/restaurante'
 
 const html = (texto: string) => texto.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
-/** Preenche título, descrição, cores e imagem de compartilhamento do index.html a partir de src/restaurante.ts. */
+/** Preenche título, descrição, cores, abertura e imagem de compartilhamento do index.html a partir de src/restaurante.ts. */
 function dadosDoRestaurante(): Plugin {
   const valores: Record<string, string> = {
     SEO_TITULO: html(restaurante.seo.titulo),
     SEO_DESCRICAO: html(restaurante.seo.descricao),
     MARCA: html(restaurante.nome),
+    CHAMADA: html(restaurante.chamada),
+    ABERTURA_LOGO: restaurante.logo ? `        <img class="ab-logo" src="${html(restaurante.logo)}" alt="" />` : '',
     COR: html(restaurante.cor),
     COR_ESCURA: html(restaurante.corEscura),
     URL: html(restaurante.seo.url),
