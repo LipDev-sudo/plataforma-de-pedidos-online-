@@ -48,7 +48,7 @@
   /* Pratos: sobem de leve ao entrar na tela durante a rolagem. */
   @supports (animation-timeline: view()) {
     .revelar { animation: ef-revelar linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
-    @keyframes ef-revelar { from { opacity: 0; transform: translateY(24px); } }
+    @keyframes ef-revelar { from { transform: translateY(28px); } } /* só desliza: esmaecer deixaria o texto sem contraste na borda da tela */
   }
 
   /* Troca de categoria: a lista nova entra em sequência curta. */
