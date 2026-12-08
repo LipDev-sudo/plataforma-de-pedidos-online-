@@ -131,7 +131,7 @@ export function Layout() {
           onClick={() => setMarcadores((v) => !v)}
           aria-pressed={marcadores}
           aria-label={marcadores ? "Ocultar marcações" : "Ver onde entra sua marca"}
-          className="fixed bottom-24 right-6 z-40 hidden min-h-11 items-center justify-center gap-2 rounded-full border border-border bg-secondary/85 px-4 text-[13px] font-medium text-muted-foreground backdrop-blur-md transition-colors hover:bg-[#262a31] hover:text-foreground lg:inline-flex"
+          className="fixed bottom-24 right-6 z-40 hidden min-h-11 items-center justify-center gap-2 rounded-full border border-border bg-secondary/85 px-4 text-[13px] font-medium text-muted-foreground backdrop-blur-md transition-colors hover:bg-secondary hover:text-foreground lg:inline-flex"
         >
           {marcadores ? <EyeOff className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> : <Eye className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />}
           {marcadores ? "Ocultar marcações" : "Ver onde entra sua marca"}

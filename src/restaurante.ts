@@ -35,8 +35,8 @@ export const restaurante: ConfigRestaurante = {
   descricao: "Massa de fermentação natural, ingredientes selecionados e forno a lenha.",
   capa: "https://images.unsplash.com/photo-1579751626657-72bc17010498?auto=format&fit=crop&w=1800&q=88",
   whatsapp: "",
-  cor: "#A3132A",
-  corEscura: "#7F0F21",
+  cor: "#B23A26",
+  corEscura: "#8E2C1C",
   selo: true,
   entrega: { taxa: 8.9, gratisAcimaDe: 80 },
   pagamentos: [

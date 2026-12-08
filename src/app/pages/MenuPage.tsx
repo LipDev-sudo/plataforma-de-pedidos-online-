@@ -1,4 +1,5 @@
 import { voarAteCarrinho } from "../efeitos/carrinho";
+import { Vapor } from "../components/Desenhos";
 import { Indicador } from "../efeitos/Indicador";
 import { Clock3, Plus, Search } from "lucide-react";
 import { useState } from "react";
@@ -34,7 +35,7 @@ export function MenuPage() {
   return (
     <div className="pb-10">
       <div className="px-4 pb-4 pt-6 sm:px-6 sm:pt-8">
-        <h1>Cardápio</h1>
+        <h1 className="titulo-com-vapor">Cardápio<Vapor /></h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
           Pizzas de fermentação natural, entradas, sobremesas e bebidas preparadas
           para acompanhar o pedido.
@@ -67,7 +68,7 @@ export function MenuPage() {
             aria-pressed={activeCategory === "all"}
             className={`min-h-11 whitespace-nowrap rounded-lg px-4 text-sm font-medium transition-colors ${
               activeCategory === "all"
-                ? "text-white"
+                ? "categoria-ativa text-white"
                 : "text-muted-foreground hover:bg-secondary hover:text-foreground"
             }`}
           >
@@ -81,7 +82,7 @@ export function MenuPage() {
               aria-pressed={activeCategory === category.id}
               className={`min-h-11 whitespace-nowrap rounded-lg px-4 text-sm font-medium transition-colors ${
                 activeCategory === category.id
-                  ? "text-white"
+                  ? "categoria-ativa text-white"
                   : "text-muted-foreground hover:bg-secondary hover:text-foreground"
               }`}
             >
