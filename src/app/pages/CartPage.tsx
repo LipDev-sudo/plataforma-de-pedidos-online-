@@ -1,4 +1,5 @@
-import { ArrowRight, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
+import { ArrowRight, Minus, Plus, Trash2 } from "lucide-react";
+import { PizzaDesenho } from "../components/Desenhos";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { recolher } from "../efeitos/recolher";
@@ -32,9 +33,7 @@ export function CartPage() {
   if (items.length === 0) {
     return (
       <div className="surgir flex min-h-[65vh] flex-col items-center justify-center px-4 text-center">
-        <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-secondary text-foreground">
-          <ShoppingBag className="h-9 w-9" strokeWidth={1.6} aria-hidden="true" />
-        </div>
+        <PizzaDesenho className="h-28 w-28 text-foreground" />
         <h1 className="mt-5">Seu carrinho está vazio</h1>
         <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
           Escolha um item do cardápio para começar seu pedido.

@@ -34,7 +34,7 @@ function Chave({ ligado, aoMudar, rotulo }: { ligado: boolean; aoMudar: (v: bool
       aria-checked={ligado}
       aria-label={rotulo}
       onClick={() => aoMudar(!ligado)}
-      className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${ligado ? "bg-primary" : "bg-secondary"}`}
+      className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${ligado ? "bg-primary" : "bg-foreground/25"}`}
     >
       <span className={`absolute left-0 top-1 h-5 w-5 rounded-full bg-white transition-transform ${ligado ? "translate-x-6" : "translate-x-1"}`} />
     </button>
@@ -208,7 +208,7 @@ function EditorItem({ item, dados, aoSalvar, aoFechar, aoExcluir, aoDuplicar, im
         <>
           <div className="flex gap-2">
             {item.name && (
-              <button type="button" className={`${botao} text-[#f08a8d]`} onClick={() => window.confirm(`Excluir “${item.name}” do cardápio?`) && aoExcluir()}>
+              <button type="button" className={`${botao} text-destructive`} onClick={() => window.confirm(`Excluir “${item.name}” do cardápio?`) && aoExcluir()}>
                 <Trash2 className="h-4 w-4" aria-hidden="true" />Excluir
               </button>
             )}
@@ -266,7 +266,7 @@ function EditorItem({ item, dados, aoSalvar, aoFechar, aoExcluir, aoDuplicar, im
         </button>
       </div>
 
-      {erro && <p role="alert" className="mt-4 text-sm text-[#f08a8d]">{erro}</p>}
+      {erro && <p role="alert" className="mt-4 text-sm text-destructive">{erro}</p>}
     </Folha>
   );
 }
@@ -341,7 +341,7 @@ export function AbaCardapio({ rascunho, mudar, imagem }: { rascunho: DadosCardap
                       <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                         {reais(i.price)}
                         {i.featured && <span className="rounded-full border border-border px-2 py-px">Destaque</span>}
-                        {i.esgotado && <span className="rounded-full bg-[#e0a458]/15 px-2 py-px text-[#e0a458]">Esgotado hoje</span>}
+                        {i.esgotado && <span className="rounded-full bg-warning/15 px-2 py-px text-warning">Esgotado hoje</span>}
                       </span>
                     </span>
                     <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />

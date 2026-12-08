@@ -1,4 +1,5 @@
 import { voarAteCarrinho } from "../efeitos/carrinho";
+import { Vapor } from "../components/Desenhos";
 import {
   Bike,
   CakeSlice,
@@ -255,7 +256,7 @@ export function HomePage() {
         <section>
           <div className="flex items-end justify-between gap-4 border-b border-border pb-3">
             <div>
-              <h2>{normalizedQuery ? "Resultados" : "Destaques"}</h2>
+              <h2 className="titulo-com-vapor">{normalizedQuery ? "Resultados" : "Destaques"}{!normalizedQuery && <Vapor />}</h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 {normalizedQuery
                   ? `${visibleItems.length} ${visibleItems.length === 1 ? "item encontrado" : "itens encontrados"}`
